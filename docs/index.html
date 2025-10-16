@@ -625,7 +625,7 @@
                         <li><strong>Preserve Everything</strong>: Store all versions of every transaction exactly as reported by each source in an immutable Observations Layer</li>
                         <li><strong>Identify Duplicates</strong>: Use sophisticated clustering algorithms with weighted identity signals (date proximity, amount matching, description similarity) to detect when multiple observations refer to the same real-world event</li>
                         <li><strong>Build Provenance</strong>: Maintain complete audit trails showing exactly which source document contributed each piece of data, when it was observed, and what confidence level was assigned</li>
-                        <li><strong>Enable Bitemporal Queries</strong>: Answer questions like "what did I believe my August spending was on September 15th?" by tracking both when events occurred (valid time) and when we learned about them (transaction time)</li>
+                        <li><strong>Track Provenance</strong>: Know when each transaction was observed and which source file it came from</li>
                     </ul>
 
                     <h2>Data Sources Overview</h2>
@@ -763,14 +763,6 @@
                     <h3>3. Complete Provenance Chains</h3>
                     <p>Every observation traces back to its source document artifact. Every cluster shows which observations contributed. Every reconciliation decision will log which source was chosen and why. This enables full auditability - you can always answer "where did this number come from?"</p>
 
-                    <h3>4. Bitemporal Time Tracking</h3>
-                    <p>The system tracks two independent timelines:</p>
-                    <ul>
-                        <li><strong>Valid Time</strong>: When did the real-world event occur? (e.g., transaction date: April 27, 2025)</li>
-                        <li><strong>Transaction Time</strong>: When did we learn about it? (e.g., observed_at: October 15, 2025)</li>
-                    </ul>
-                    <p>This allows you to query "what did I think my spending was on date X" vs "what was my actual spending on date Y".</p>
-
                     <h2>Reconciliation Strategy</h2>
 
                     <p>When multiple sources provide different values for the same field, Life OS v2.0 uses a pragmatic 3-level reconciliation hierarchy:</p>
@@ -839,7 +831,7 @@
 
                     <h2>Storage Architecture</h2>
 
-                    <p>The system uses a 6-table SQLite schema designed for complete auditability and bitemporal queries:</p>
+                    <p>The system uses SQLite for storage with a pragmatic schema designed for complete auditability:</p>
 
                     <h3>Table 1: document_artifacts</h3>
                     <p><strong>What it stores</strong>: Original uploaded files with metadata</p>
@@ -2157,41 +2149,6 @@ WHERE confidence < 0.9
 LIMIT 20;</code></pre>
                     </div>
 
-                    <h2>Bitemporal Tracking</h2>
-
-                    <p>The observations table enables <strong>bitemporal queries</strong> by tracking two independent timelines:</p>
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Timeline</th>
-                                <th>Field</th>
-                                <th>Question Answered</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Valid Time</strong></td>
-                                <td><code>payload.date</code></td>
-                                <td>"When did the transaction occur?"</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Transaction Time</strong></td>
-                                <td><code>observed_at</code></td>
-                                <td>"When did we learn about it?"</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div class="info-box info">
-                        <div class="info-box-title">
-                            <i class="fas fa-clock"></i>
-                            Bitemporal Example
-                        </div>
-                        <p>A transaction occurred on <strong>April 27, 2025</strong> (valid time), but we didn't learn about it until we uploaded the bank statement on <strong>October 15, 2025</strong> (transaction time).</p>
-                        <p>This allows queries like: "Show me all transactions that occurred in August 2025, as of what I knew on September 15, 2025"</p>
-                    </div>
-
                     <h2>Provenance Chain</h2>
 
                     <p>Every observation maintains complete provenance back to its source:</p>
@@ -3374,62 +3331,6 @@ SELECT
 FROM cluster_detail cd;</code></pre>
                     </div>
 
-                    <h2>Bitemporal Queries</h2>
-
-                    <p>The system tracks two independent timelines:</p>
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Timeline</th>
-                                <th>Field</th>
-                                <th>Example</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Valid Time</strong></td>
-                                <td><code>payload.date</code></td>
-                                <td>"Transaction occurred on April 27, 2025"</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Transaction Time</strong></td>
-                                <td><code>observed_at</code></td>
-                                <td>"We learned about it on October 15, 2025"</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <h3>Example: "What did I believe on date X?"</h3>
-
-                    <div class="code-block-wrapper">
-                        <div class="code-block-header">
-                            <span class="code-lang">SQL</span>
-                            <button class="copy-btn" data-code="sql-bitemporal"><i class="fas fa-copy"></i> Copy</button>
-                        </div>
-                        <pre><code id="sql-bitemporal">-- Question: "What did I think my August 2025 spending was on September 1st?"
-
-SELECT
-    SUM(CAST(json_extract(payload, '$.amount') AS REAL)) as total_spending
-FROM observations
-WHERE
-    -- Valid time: transactions in August 2025
-    json_extract(payload, '$.date') >= '2025-08-01'
-    AND json_extract(payload, '$.date') < '2025-09-01'
-
-    -- Transaction time: only observations we knew about by Sept 1
-    AND observed_at <= '2025-09-01T23:59:59'
-
-    -- Only debits (negative amounts)
-    AND CAST(json_extract(payload, '$.amount') AS REAL) < 0;
-
--- This query answers: "Based on what I had uploaded by September 1st,
--- how much did I spend in August?"
-
--- If we uploaded more statements later, a NEW query with observed_at <= '2025-10-01'
--- might show DIFFERENT results (corrections, late-arriving statements)</code></pre>
-                    </div>
-
                     <h2>Glossary</h2>
 
                     <h3>Key Terms</h3>
@@ -3452,9 +3353,6 @@ WHERE
 
                         <dt><strong>Provenance</strong></dt>
                         <dd>The complete audit trail showing where data came from. Every observation links back to its source artifact.</dd>
-
-                        <dt><strong>Bitemporal</strong></dt>
-                        <dd>Tracking two independent timelines: when events occurred (valid time) and when we learned about them (transaction time).</dd>
 
                         <dt><strong>Immutability</strong></dt>
                         <dd>Once written, observations are never updated or deleted. Corrections create new observations with later timestamps.</dd>
