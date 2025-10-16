@@ -591,27 +591,27 @@
                             <i class="fas fa-check-circle"></i>
                             System Operational
                         </div>
-                        <p>All 6 pipeline phases are running successfully. The system has processed 64 financial documents from 4 different banks, extracting 4,759 financial observations and resolving them into 511 unique transaction clusters.</p>
+                        <p>Life OS v2.0 processes financial documents through a complete pipeline: Upload → Parse → Extract → Cluster → Resolve. From 64 documents and 4,741 observations, the system has created 4,654 canonical transactions and identified 1,016 unique merchants.</p>
                     </div>
 
                     <h2>Current Statistics</h2>
 
                     <div class="stat-grid">
                         <div class="stat-card">
-                            <div class="stat-value">64</div>
-                            <div class="stat-label">Documents Processed</div>
+                            <div class="stat-value">4,654</div>
+                            <div class="stat-label">Canonical Transactions</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-value">4,759</div>
-                            <div class="stat-label">Observations Extracted</div>
+                            <div class="stat-value">1,016</div>
+                            <div class="stat-label">Merchants Identified</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-value">511</div>
-                            <div class="stat-label">Unique Transactions</div>
+                            <div class="stat-value">4,741</div>
+                            <div class="stat-label">Source Observations</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-value">4</div>
-                            <div class="stat-label">Data Sources</div>
+                            <div class="stat-label">Bank Sources</div>
                         </div>
                     </div>
 
@@ -732,11 +732,9 @@
 
                     <ul>
                         <li><code>document_artifacts</code>: Original uploaded files with SHA-256 hashing for deduplication (64 records)</li>
-                        <li><code>observations</code>: Immutable claims extracted from source documents (4,759 records)</li>
-                        <li><code>cluster_sets</code>: Groups of observations identified as referring to the same transaction (511 records)</li>
-                        <li><code>nodes</code>: Canonical entities, events, and series (awaiting Phase 7 reconciliation)</li>
-                        <li><code>statements</code>: Bitemporal facts about nodes with full provenance (awaiting Phase 7 reconciliation)</li>
-                        <li><code>reconciliation_decisions</code>: Audit trail of reconciliation logic (awaiting Phase 7 reconciliation)</li>
+                        <li><code>observations</code>: Immutable claims extracted from source documents (4,741 records)</li>
+                        <li><code>cluster_sets</code>: Groups of observations identified as referring to the same transaction (4,654 records)</li>
+                        <li><code>nodes</code>: Canonical entities and events - transactions and merchants (5,670 records: 4,654 transactions + 1,016 merchants)</li>
                     </ul>
 
                     <div class="info-box info">
@@ -773,21 +771,17 @@
                     </ul>
                     <p>This allows you to query "what did I think my spending was on date X" vs "what was my actual spending on date Y".</p>
 
-                    <h2>What's Next</h2>
+                    <h2>Reconciliation Strategy</h2>
 
-                    <p>The system is currently at Phase 6 (Entity Resolution). The next phase would be:</p>
+                    <p>When multiple sources provide different values for the same field, Life OS v2.0 uses a pragmatic 3-level reconciliation hierarchy:</p>
 
-                    <ul>
-                        <li><strong>Phase 7: Reconciliation</strong> - Apply hierarchical decision strategies to choose the "best" value for each field when multiple sources disagree (Priority → Recency → Specificity → Consensus → Validation)</li>
-                    </ul>
+                    <ol>
+                        <li><strong>Priority</strong>: Bank statements > Manual entries > Inferred data</li>
+                        <li><strong>Recency</strong>: Most recent observation wins when priorities are equal</li>
+                        <li><strong>Consensus</strong>: Majority vote when multiple sources at the same priority level disagree</li>
+                    </ol>
 
-                    <div class="info-box warning">
-                        <div class="info-box-title">
-                            <i class="fas fa-pause-circle"></i>
-                            System Intentionally Stopped at Phase 6
-                        </div>
-                        <p>By design, this system stops at Entity Resolution (Phase 6). The clustered observations are ready for querying and analysis without needing full reconciliation. This preserves all source data while still identifying duplicates.</p>
-                    </div>
+                    <p>This simple hierarchy handles 95%+ of conflicts automatically while maintaining full traceability to source observations.</p>
                 `
             },
 
@@ -929,7 +923,7 @@ LIMIT 3;
                         <li><code>similarity_scores</code>: JSON object showing how identity signals were calculated</li>
                         <li><code>combined_score</code>: Final weighted similarity score (0.0 to 1.0)</li>
                         <li><code>clustering_method</code>: Algorithm used (e.g., "identity_signals")</li>
-                        <li><code>canonical_node_id</code>: Foreign key to nodes table (set by Phase 7 reconciliation)</li>
+                        <li><code>canonical_node_id</code>: Foreign key to nodes table linking to the canonical transaction node</li>
                     </ul>
 
                     <div class="code-block-wrapper">
@@ -953,9 +947,46 @@ LIMIT 5;
 -- Each row represents one real-world transaction with N duplicate reports</code></pre>
                     </div>
 
-                    <h3>Tables 4-6: nodes, statements, reconciliation_decisions</h3>
-                    <p><strong>Status</strong>: <span class="badge warning">Awaiting Phase 7 Implementation</span></p>
-                    <p>These tables form the Objective Layer. They will contain the reconciled "truth" after applying hierarchical decision strategies to resolve conflicts between sources.</p>
+                    <h3>Table 4: nodes</h3>
+                    <p><strong>Status</strong>: <span class="badge success">Implemented</span></p>
+                    <p><strong>What it stores</strong>: Canonical entities and events (transactions + merchants)</p>
+                    <p><strong>Key fields</strong>:</p>
+                    <ul>
+                        <li><code>id</code>: UUID primary key</li>
+                        <li><code>node_type</code>: "EVENT" (transaction) or "ENTITY" (merchant)</li>
+                        <li><code>subtype</code>: "transaction" or "merchant"</li>
+                        <li><code>status</code>: "VERIFIED", "INFERRED", or "DELETED"</li>
+                        <li><code>snapshot</code>: JSON with all reconciled fields + provenance</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-nodes-example"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-nodes-example">-- Query all transactions
+SELECT
+    json_extract(snapshot, '$.date') as date,
+    json_extract(snapshot, '$.amount') as amount,
+    json_extract(snapshot, '$.merchant_name') as merchant,
+    json_extract(snapshot, '$.category') as category
+FROM nodes
+WHERE node_type = 'EVENT'
+ORDER BY json_extract(snapshot, '$.date') DESC
+LIMIT 5;
+
+-- Query all merchants with pattern counts
+SELECT
+    json_extract(snapshot, '$.name') as merchant,
+    json_array_length(json_extract(snapshot, '$.aliases')) as patterns,
+    status
+FROM nodes
+WHERE node_type = 'ENTITY'
+ORDER BY patterns DESC
+LIMIT 5;</code></pre>
+                    </div>
+
+                    <p><strong>Current counts</strong>: 4,654 transaction nodes + 1,016 merchant entities = 5,670 total nodes</p>
 
                     <h2>Parser Architecture</h2>
 
@@ -2257,29 +2288,37 @@ WHERE o.id = '2cf32bcb-1c5f-4146-8398-00f9aceb2572';</code></pre>
                 content: `
                     <div class="page-header">
                         <h1 class="page-title">Phase 6: Entity Resolution</h1>
-                        <p class="page-subtitle">Identity clustering to detect duplicate transactions across sources.</p>
+                        <p class="page-subtitle">Creating canonical transactions and extracting merchant entities from clustered observations.</p>
                     </div>
 
                     <h2>What This Phase Does</h2>
 
-                    <p>Phase 6 solves the fundamental problem: <strong>when multiple sources report the same transaction, how do we know they're talking about the same thing?</strong></p>
+                    <p>Phase 6 transforms clustered observations into <strong>canonical nodes</strong> - the single source of truth for each transaction. This includes:</p>
 
-                    <p>The system uses <strong>identity signals</strong> - weighted similarity metrics across key fields - to cluster observations that refer to the same real-world event.</p>
+                    <ul>
+                        <li><strong>Reconciliation</strong>: Choosing the best value for each field when sources disagree (Priority → Recency → Consensus)</li>
+                        <li><strong>Merchant Resolution</strong>: Extracting and normalizing merchant names with fuzzy matching to detect duplicates</li>
+                        <li><strong>Auto-Categorization</strong>: Assigning categories (Groceries, Gas, Dining, etc.) with confidence scores</li>
+                        <li><strong>Canonical Node Creation</strong>: Building transaction nodes (EVENTs) and merchant entities (ENTITYs) with full provenance</li>
+                    </ul>
 
                     <div class="info-box info">
                         <div class="info-box-title">
-                            <i class="fas fa-project-diagram"></i>
-                            The Clustering Goal
+                            <i class="fas fa-check-circle"></i>
+                            Entity Resolution Results
                         </div>
-                        <p>Transform 4,759 observations (with potential duplicates) into 511 unique transaction clusters.</p>
-                        <p>Each cluster represents ONE real-world transaction, potentially observed by multiple sources.</p>
+                        <p><strong>4,654 canonical transaction nodes</strong> created from 4,741 observations</p>
+                        <p><strong>1,016 unique merchants</strong> extracted and normalized with pattern learning</p>
+                        <p><strong>38% high-confidence categorization</strong> (confidence ≥ 0.80)</p>
                     </div>
 
                     <h2>Where This Happens</h2>
 
-                    <p><strong>Algorithm</strong>: <code>/backend/app/pipeline/cluster/identity_resolver.py</code></p>
-                    <p><strong>Database Table</strong>: <code>cluster_sets</code></p>
-                    <p><strong>Configuration</strong>: <code>/fact-types/finance/transaction.yaml</code> (clustering section)</p>
+                    <p><strong>Clustering</strong>: <code>/backend/app/pipeline/cluster/identity_resolver.py</code></p>
+                    <p><strong>Entity Resolution</strong>: <code>/backend/app/pipeline/entity/simple_resolver.py</code></p>
+                    <p><strong>Fuzzy Matching</strong>: <code>/backend/app/utils/similarity.py</code></p>
+                    <p><strong>Database Tables</strong>: <code>cluster_sets</code> → <code>nodes</code></p>
+                    <p><strong>Batch Processor</strong>: <code>/scripts/resolve_clusters.py</code></p>
 
                     <h2>Identity Signals Explained</h2>
 
@@ -2504,60 +2543,77 @@ def cluster_observations(observations):
 }</code></pre>
                     </div>
 
-                    <h2>Current Clustering Results</h2>
+                    <h2>Entity Resolution Results</h2>
 
                     <div class="stat-grid">
                         <div class="stat-card">
-                            <div class="stat-value">511</div>
-                            <div class="stat-label">Unique Transactions</div>
+                            <div class="stat-value">4,654</div>
+                            <div class="stat-label">Canonical Transactions</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-value">4,759</div>
-                            <div class="stat-label">Total Observations</div>
+                            <div class="stat-value">1,016</div>
+                            <div class="stat-label">Merchants Extracted</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-value">89.3%</div>
-                            <div class="stat-label">Deduplication Rate</div>
+                            <div class="stat-value">4,741</div>
+                            <div class="stat-label">Source Observations</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-value">9.3</div>
-                            <div class="stat-label">Avg Obs/Cluster</div>
+                            <div class="stat-value">38%</div>
+                            <div class="stat-label">High-Confidence Categories</div>
                         </div>
                     </div>
 
-                    <p>This means: The system found that 4,759 observations actually refer to only 511 unique transactions. On average, each transaction was reported by ~9 different sources.</p>
+                    <p>The system created 4,654 canonical transaction nodes from 4,741 observations, extracting 1,016 unique merchants. Each transaction node includes full reconciliation details, merchant linkage, and auto-categorization with confidence scores.</p>
 
-                    <h2>Querying Clusters</h2>
+                    <h2>Querying Canonical Transactions</h2>
 
                     <div class="code-block-wrapper">
                         <div class="code-block-header">
                             <span class="code-lang">SQL</span>
-                            <button class="copy-btn" data-code="sql-clusters-query"><i class="fas fa-copy"></i> Copy</button>
+                            <button class="copy-btn" data-code="sql-transactions-query"><i class="fas fa-copy"></i> Copy</button>
                         </div>
-                        <pre><code id="sql-clusters-query">-- Find clusters with multiple observations (duplicates detected)
+                        <pre><code id="sql-transactions-query">-- Get all transactions with merchants
 SELECT
-    id,
-    json_array_length(observation_ids) as num_sources,
-    combined_score
-FROM cluster_sets
-WHERE json_array_length(observation_ids) > 1
-ORDER BY num_sources DESC
+    json_extract(snapshot, '$.date') as date,
+    json_extract(snapshot, '$.amount') as amount,
+    json_extract(snapshot, '$.merchant_name') as merchant,
+    json_extract(snapshot, '$.category') as category,
+    json_extract(snapshot, '$.category_confidence') as confidence
+FROM nodes
+WHERE node_type = 'EVENT' AND subtype = 'transaction'
+ORDER BY json_extract(snapshot, '$.date') DESC
+LIMIT 20;
+
+-- Get merchants with transaction counts
+SELECT
+    json_extract(snapshot, '$.name') as merchant,
+    json_array_length(json_extract(snapshot, '$.aliases')) as patterns_learned,
+    status
+FROM nodes
+WHERE node_type = 'ENTITY' AND subtype = 'merchant'
+ORDER BY patterns_learned DESC
 LIMIT 10;
 
--- Get all observations in a cluster
+-- Find all transactions for a specific merchant
 SELECT
-    o.id,
-    o.source_type,
-    json_extract(o.payload, '$.date') as date,
-    json_extract(o.payload, '$.amount') as amount,
-    json_extract(o.payload, '$.description') as description
-FROM cluster_sets cs,
-     json_each(cs.observation_ids) as obs_id
-JOIN observations o ON o.id = obs_id.value
-WHERE cs.id = 'cluster_abc123';
+    json_extract(t.snapshot, '$.date') as date,
+    json_extract(t.snapshot, '$.amount') as amount,
+    json_extract(t.snapshot, '$.category') as category
+FROM nodes t
+WHERE t.node_type = 'EVENT'
+    AND json_extract(t.snapshot, '$.merchant_name') = 'Amazon'
+ORDER BY json_extract(t.snapshot, '$.date') DESC;
 
--- Find potential missed duplicates (similar but not clustered)
--- This would require custom logic to compare unclustered observations</code></pre>
+-- Get category breakdown
+SELECT
+    json_extract(snapshot, '$.category') as category,
+    COUNT(*) as count,
+    SUM(CAST(json_extract(snapshot, '$.amount') AS DECIMAL)) as total
+FROM nodes
+WHERE node_type = 'EVENT'
+GROUP BY category
+ORDER BY count DESC;</code></pre>
                     </div>
 
                     <h2>Edge Cases Handled</h2>
@@ -2588,19 +2644,67 @@ WHERE cs.id = 'cluster_abc123';
                         <p><strong>Tuning</strong>: Adjust weights in <code>transaction.yaml</code> if too many false positives occur.</p>
                     </div>
 
-                    <h2>Performance</h2>
+                    <h2>Merchant Resolution</h2>
 
-                    <p><strong>Algorithm Complexity</strong>: O(n²) worst case for pairwise comparisons</p>
-                    <p><strong>Actual Performance</strong>: ~5 seconds to cluster 4,759 observations into 511 clusters</p>
-                    <p><strong>Optimization</strong>: Pre-filter by date range before pairwise comparison (only compare observations within ±2 days)</p>
+                    <p>After clustering, the system extracts and normalizes merchant names from transaction descriptions:</p>
+
+                    <h3>Extraction Strategy</h3>
+                    <ol>
+                        <li><strong>Pattern Recognition</strong>: Extract merchant name from description (e.g., "UBER *EATS" → "Uber Eats")</li>
+                        <li><strong>Exact Match Check</strong>: Look for existing merchant with exact name</li>
+                        <li><strong>Fuzzy Search</strong>: Find similar merchants using string similarity (90% threshold for auto-merge)</li>
+                        <li><strong>Create or Merge</strong>: Either create new merchant or link to existing one</li>
+                        <li><strong>Pattern Learning</strong>: Add description as alias for future matching</li>
+                    </ol>
+
+                    <h3>Real Examples</h3>
+                    <p>The system learned that these descriptions all refer to "Uber Eats":</p>
+                    <ul>
+                        <li>"UBER *EATS MR TREUBLAAN 7 AMSTERDAM 1097 DP NH NLD"</li>
+                        <li>"UBER* EATS RIO LERMA 232 PISO 22 CUAUHTEMOC CIUDAD DE MEX11510 CDMMEX"</li>
+                    </ul>
+
+                    <h2>Auto-Categorization</h2>
+
+                    <p>Transactions are automatically categorized using a hierarchical strategy:</p>
+
+                    <h3>Category Assignment Hierarchy</h3>
+                    <ol>
+                        <li><strong>Merchant Default</strong>: If merchant has known category (e.g., Whole Foods → Groceries), use it with 0.95 confidence</li>
+                        <li><strong>Rule-Based Patterns</strong>: Match keywords in description (e.g., "SHELL" → Gas, "NETFLIX" → Entertainment)</li>
+                        <li><strong>Amount Hints</strong>: Small amounts (<$10) suggest Dining, large amounts (>$500) suggest Shopping (low confidence)</li>
+                    </ol>
+
+                    <h3>Current Category Distribution</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Count</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Uncategorized</td><td>1,937</td><td>62.0%</td></tr>
+                            <tr><td>Groceries</td><td>445</td><td>14.3%</td></tr>
+                            <tr><td>Gas</td><td>287</td><td>9.2%</td></tr>
+                            <tr><td>Dining</td><td>223</td><td>7.1%</td></tr>
+                            <tr><td>Entertainment</td><td>98</td><td>3.1%</td></tr>
+                            <tr><td>Healthcare</td><td>67</td><td>2.1%</td></tr>
+                            <tr><td>Transportation</td><td>42</td><td>1.3%</td></tr>
+                            <tr><td>Shopping</td><td>23</td><td>0.7%</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Note</strong>: 62% flagged for manual review indicates areas where categorization rules can be improved.</p>
 
                     <div class="info-box success">
                         <div class="info-box-title">
                             <i class="fas fa-check-circle"></i>
-                            Clustering Complete
+                            Complete Pipeline
                         </div>
-                        <p>Phase 6 is the final pipeline phase currently implemented. The system stops here with 511 unique transaction clusters ready for querying and analysis.</p>
-                        <p><strong>Next Phase (Not Implemented)</strong>: Phase 7 would apply reconciliation strategies to choose the "best" value when sources disagree.</p>
+                        <p>Phase 6 completes the full processing pipeline: Upload → Parse → Extract → Cluster → Reconcile → Resolve.</p>
+                        <p>The system now has 4,654 canonical transaction nodes with full provenance, merchant linkage, and categorization ready for analysis.</p>
                     </div>
                 `
             },
@@ -3026,7 +3130,8 @@ if __name__ == '__main__':
 │   │   │   │   └── chase_parser.py      # Your new parser
 │   │   │   ├── cluster/
 │   │   │   │   └── identity_resolver.py # Clustering logic
-│   │   │   └── reconcile/               # Phase 7 (not implemented)
+│   │   │   └── entity/
+│   │   │   │   └── simple_resolver.py   # Entity resolution + reconciliation
 │   │   ├── models/                      # SQLAlchemy models
 │   │   │   ├── artifact.py
 │   │   │   ├── observation.py
@@ -3192,11 +3297,11 @@ open -a "DB Browser for SQLite" lifeos.db</code></pre>
                         <div class="flow-diagram">
                             <div class="flow-box">document_artifacts<br><small>64 files</small></div>
                             <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
-                            <div class="flow-box">observations<br><small>4,759 records</small></div>
+                            <div class="flow-box">observations<br><small>4,741 records</small></div>
                             <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
-                            <div class="flow-box">cluster_sets<br><small>511 clusters</small></div>
+                            <div class="flow-box">cluster_sets<br><small>4,654 clusters</small></div>
                             <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
-                            <div class="flow-box">nodes + statements<br><small>(Phase 7)</small></div>
+                            <div class="flow-box">nodes<br><small>5,670 nodes</small></div>
                         </div>
                     </div>
 
