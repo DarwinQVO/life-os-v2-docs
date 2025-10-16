@@ -1,0 +1,714 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:process id="LifeOS_Pipeline" name="Life OS v2.0 - Complete Pipeline" isExecutable="false">
+
+    <!-- ============================================ -->
+    <!-- START: Document Upload -->
+    <!-- ============================================ -->
+    <bpmn:startEvent id="StartEvent_Upload" name="User Uploads&#10;CSV/PDF">
+      <bpmn:outgoing>Flow_Upload_To_Store</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <!-- Store Document Artifact -->
+    <bpmn:task id="Task_StoreArtifact" name="Store Document&#10;Artifact">
+      <bpmn:incoming>Flow_Upload_To_Store</bpmn:incoming>
+      <bpmn:outgoing>Flow_Store_To_Hash</bpmn:outgoing>
+    </bpmn:task>
+
+    <!-- Calculate Hash -->
+    <bpmn:task id="Task_CalculateHash" name="Calculate&#10;SHA-256 Hash">
+      <bpmn:incoming>Flow_Store_To_Hash</bpmn:incoming>
+      <bpmn:outgoing>Flow_Hash_To_DupCheck</bpmn:outgoing>
+    </bpmn:task>
+
+    <!-- Duplicate Check Gateway -->
+    <bpmn:exclusiveGateway id="Gateway_DuplicateCheck" name="Already&#10;Processed?">
+      <bpmn:incoming>Flow_Hash_To_DupCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_Duplicate_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Duplicate_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <!-- If Duplicate: Return Existing -->
+    <bpmn:task id="Task_ReturnExisting" name="Return Existing&#10;Results">
+      <bpmn:incoming>Flow_Duplicate_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Duplicate_To_End</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="End_Duplicate" name="Already&#10;Processed">
+      <bpmn:incoming>Flow_Duplicate_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- ============================================ -->
+    <!-- PHASE 1: EXTRACTION (CSV/PDF Parsing) -->
+    <!-- ============================================ -->
+    <bpmn:subProcess id="SubProcess_Extraction" name="PHASE 1: EXTRACTION">
+      <bpmn:incoming>Flow_Duplicate_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Extract_To_Cluster</bpmn:outgoing>
+
+      <!-- Detect File Type -->
+      <bpmn:startEvent id="Start_Extract" name="Start&#10;Extraction">
+        <bpmn:outgoing>Flow_Start_To_FileType</bpmn:outgoing>
+      </bpmn:startEvent>
+
+      <bpmn:task id="Task_DetectFileType" name="Detect&#10;File Type">
+        <bpmn:incoming>Flow_Start_To_FileType</bpmn:incoming>
+        <bpmn:outgoing>Flow_FileType_To_Gateway</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- File Type Gateway -->
+      <bpmn:exclusiveGateway id="Gateway_FileType" name="File Type?">
+        <bpmn:incoming>Flow_FileType_To_Gateway</bpmn:incoming>
+        <bpmn:outgoing>Flow_CSV</bpmn:outgoing>
+        <bpmn:outgoing>Flow_PDF</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+
+      <!-- CSV Path -->
+      <bpmn:subProcess id="SubProcess_CSV" name="CSV Parsing">
+        <bpmn:incoming>Flow_CSV</bpmn:incoming>
+        <bpmn:outgoing>Flow_CSV_To_Normalize</bpmn:outgoing>
+
+        <bpmn:startEvent id="Start_CSV" name="CSV File">
+          <bpmn:outgoing>Flow_CSV_Start</bpmn:outgoing>
+        </bpmn:startEvent>
+
+        <bpmn:task id="Task_ReadCSV" name="Read CSV&#10;with Pandas">
+          <bpmn:incoming>Flow_CSV_Start</bpmn:incoming>
+          <bpmn:outgoing>Flow_CSV_Read</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_GetFieldMapping" name="Get Field&#10;Mapping&#10;(bank_of_america)">
+          <bpmn:incoming>Flow_CSV_Read</bpmn:incoming>
+          <bpmn:outgoing>Flow_CSV_Mapping</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_MapColumns" name="Map Columns&#10;Date→date&#10;Amount→amount">
+          <bpmn:incoming>Flow_CSV_Mapping</bpmn:incoming>
+          <bpmn:outgoing>Flow_CSV_Mapped</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ParseRows" name="Parse Each Row&#10;into Dict">
+          <bpmn:incoming>Flow_CSV_Mapped</bpmn:incoming>
+          <bpmn:outgoing>Flow_CSV_Parsed</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:endEvent id="End_CSV" name="Raw&#10;Observations">
+          <bpmn:incoming>Flow_CSV_Parsed</bpmn:incoming>
+        </bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_CSV_Start" sourceRef="Start_CSV" targetRef="Task_ReadCSV"/>
+        <bpmn:sequenceFlow id="Flow_CSV_Read" sourceRef="Task_ReadCSV" targetRef="Task_GetFieldMapping"/>
+        <bpmn:sequenceFlow id="Flow_CSV_Mapping" sourceRef="Task_GetFieldMapping" targetRef="Task_MapColumns"/>
+        <bpmn:sequenceFlow id="Flow_CSV_Mapped" sourceRef="Task_MapColumns" targetRef="Task_ParseRows"/>
+        <bpmn:sequenceFlow id="Flow_CSV_Parsed" sourceRef="Task_ParseRows" targetRef="End_CSV"/>
+      </bpmn:subProcess>
+
+      <!-- PDF Path -->
+      <bpmn:subProcess id="SubProcess_PDF" name="PDF Parsing">
+        <bpmn:incoming>Flow_PDF</bpmn:incoming>
+        <bpmn:outgoing>Flow_PDF_To_Normalize</bpmn:outgoing>
+
+        <bpmn:startEvent id="Start_PDF" name="PDF File">
+          <bpmn:outgoing>Flow_PDF_Start</bpmn:outgoing>
+        </bpmn:startEvent>
+
+        <bpmn:task id="Task_ExtractText" name="Extract Text&#10;(pdfplumber)">
+          <bpmn:incoming>Flow_PDF_Start</bpmn:incoming>
+          <bpmn:outgoing>Flow_PDF_Text</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_DetectBankFormat" name="Detect Bank&#10;Format&#10;(regex patterns)">
+          <bpmn:incoming>Flow_PDF_Text</bpmn:incoming>
+          <bpmn:outgoing>Flow_PDF_Format</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ExtractTransactions" name="Extract&#10;Transactions&#10;(table detection)">
+          <bpmn:incoming>Flow_PDF_Format</bpmn:incoming>
+          <bpmn:outgoing>Flow_PDF_Extracted</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ParseDates" name="Parse Dates&#10;(multiple formats)">
+          <bpmn:incoming>Flow_PDF_Extracted</bpmn:incoming>
+          <bpmn:outgoing>Flow_PDF_Dates</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ParseAmounts" name="Parse Amounts&#10;(handle negatives)">
+          <bpmn:incoming>Flow_PDF_Dates</bpmn:incoming>
+          <bpmn:outgoing>Flow_PDF_Amounts</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:endEvent id="End_PDF" name="Raw&#10;Observations">
+          <bpmn:incoming>Flow_PDF_Amounts</bpmn:incoming>
+        </bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_PDF_Start" sourceRef="Start_PDF" targetRef="Task_ExtractText"/>
+        <bpmn:sequenceFlow id="Flow_PDF_Text" sourceRef="Task_ExtractText" targetRef="Task_DetectBankFormat"/>
+        <bpmn:sequenceFlow id="Flow_PDF_Format" sourceRef="Task_DetectBankFormat" targetRef="Task_ExtractTransactions"/>
+        <bpmn:sequenceFlow id="Flow_PDF_Extracted" sourceRef="Task_ExtractTransactions" targetRef="Task_ParseDates"/>
+        <bpmn:sequenceFlow id="Flow_PDF_Dates" sourceRef="Task_ParseDates" targetRef="Task_ParseAmounts"/>
+        <bpmn:sequenceFlow id="Flow_PDF_Amounts" sourceRef="Task_ParseAmounts" targetRef="End_PDF"/>
+      </bpmn:subProcess>
+
+      <!-- Normalization (applies to both CSV and PDF) -->
+      <bpmn:task id="Task_NormalizeDates" name="Normalize&#10;Dates to UTC">
+        <bpmn:incoming>Flow_CSV_To_Normalize</bpmn:incoming>
+        <bpmn:incoming>Flow_PDF_To_Normalize</bpmn:incoming>
+        <bpmn:outgoing>Flow_Norm_Dates</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:task id="Task_NormalizeCurrency" name="Normalize&#10;Currency">
+        <bpmn:incoming>Flow_Norm_Dates</bpmn:incoming>
+        <bpmn:outgoing>Flow_Norm_Currency</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:task id="Task_CleanMerchants" name="Clean Merchant&#10;Names&#10;(remove junk)">
+        <bpmn:incoming>Flow_Norm_Currency</bpmn:incoming>
+        <bpmn:outgoing>Flow_Norm_Merchant</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:task id="Task_CreateObservations" name="Create&#10;Observation&#10;Records">
+        <bpmn:incoming>Flow_Norm_Merchant</bpmn:incoming>
+        <bpmn:outgoing>Flow_Create_Obs</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:task id="Task_SaveObservations" name="Save to&#10;observations&#10;table">
+        <bpmn:incoming>Flow_Create_Obs</bpmn:incoming>
+        <bpmn:outgoing>Flow_Save_Obs</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:endEvent id="End_Extract" name="Observations&#10;Stored">
+        <bpmn:incoming>Flow_Save_Obs</bpmn:incoming>
+      </bpmn:endEvent>
+
+      <!-- Sequence Flows -->
+      <bpmn:sequenceFlow id="Flow_Start_To_FileType" sourceRef="Start_Extract" targetRef="Task_DetectFileType"/>
+      <bpmn:sequenceFlow id="Flow_FileType_To_Gateway" sourceRef="Task_DetectFileType" targetRef="Gateway_FileType"/>
+      <bpmn:sequenceFlow id="Flow_CSV" name="CSV" sourceRef="Gateway_FileType" targetRef="SubProcess_CSV"/>
+      <bpmn:sequenceFlow id="Flow_PDF" name="PDF" sourceRef="Gateway_FileType" targetRef="SubProcess_PDF"/>
+      <bpmn:sequenceFlow id="Flow_CSV_To_Normalize" sourceRef="SubProcess_CSV" targetRef="Task_NormalizeDates"/>
+      <bpmn:sequenceFlow id="Flow_PDF_To_Normalize" sourceRef="SubProcess_PDF" targetRef="Task_NormalizeDates"/>
+      <bpmn:sequenceFlow id="Flow_Norm_Dates" sourceRef="Task_NormalizeDates" targetRef="Task_NormalizeCurrency"/>
+      <bpmn:sequenceFlow id="Flow_Norm_Currency" sourceRef="Task_NormalizeCurrency" targetRef="Task_CleanMerchants"/>
+      <bpmn:sequenceFlow id="Flow_Norm_Merchant" sourceRef="Task_CleanMerchants" targetRef="Task_CreateObservations"/>
+      <bpmn:sequenceFlow id="Flow_Create_Obs" sourceRef="Task_CreateObservations" targetRef="Task_SaveObservations"/>
+      <bpmn:sequenceFlow id="Flow_Save_Obs" sourceRef="Task_SaveObservations" targetRef="End_Extract"/>
+    </bpmn:subProcess>
+
+    <!-- ============================================ -->
+    <!-- PHASE 2: CLUSTERING (Identity Resolution) -->
+    <!-- ============================================ -->
+    <bpmn:subProcess id="SubProcess_Clustering" name="PHASE 2: CLUSTERING (Identity Resolution)">
+      <bpmn:incoming>Flow_Extract_To_Cluster</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cluster_To_Reconcile</bpmn:outgoing>
+
+      <bpmn:startEvent id="Start_Cluster" name="Start&#10;Clustering">
+        <bpmn:outgoing>Flow_Cluster_Start</bpmn:outgoing>
+      </bpmn:startEvent>
+
+      <!-- Load All Observations -->
+      <bpmn:task id="Task_LoadObservations" name="Load All&#10;Observations&#10;(current + new)">
+        <bpmn:incoming>Flow_Cluster_Start</bpmn:incoming>
+        <bpmn:outgoing>Flow_Load_Obs</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Entity Matcher (lookup against registry) -->
+      <bpmn:subProcess id="SubProcess_EntityMatcher" name="Entity Matcher (Registry Lookup)">
+        <bpmn:incoming>Flow_Load_Obs</bpmn:incoming>
+        <bpmn:outgoing>Flow_Entity_Matched</bpmn:outgoing>
+
+        <bpmn:startEvent id="Start_Entity" name="Start">
+          <bpmn:outgoing>Flow_Entity_Start</bpmn:outgoing>
+        </bpmn:startEvent>
+
+        <bpmn:task id="Task_ExtractMerchant" name="Extract&#10;Merchant Name">
+          <bpmn:incoming>Flow_Entity_Start</bpmn:incoming>
+          <bpmn:outgoing>Flow_Merchant_Extract</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_LookupRegistry" name="Lookup in&#10;Merchant Registry&#10;(100+ known)">
+          <bpmn:incoming>Flow_Merchant_Extract</bpmn:incoming>
+          <bpmn:outgoing>Flow_Lookup</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_RegistryMatch" name="Exact&#10;Match?">
+          <bpmn:incoming>Flow_Lookup</bpmn:incoming>
+          <bpmn:outgoing>Flow_Match_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Match_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <bpmn:task id="Task_FuzzyMatch" name="Fuzzy Match&#10;(Levenshtein)&#10;threshold=0.8">
+          <bpmn:incoming>Flow_Match_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_Fuzzy</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_FuzzyMatch" name="Match&#10;Found?">
+          <bpmn:incoming>Flow_Match_Yes</bpmn:incoming>
+          <bpmn:incoming>Flow_Fuzzy</bpmn:incoming>
+          <bpmn:outgoing>Flow_Entity_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Entity_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <bpmn:task id="Task_LinkEntity" name="Link to&#10;Canonical&#10;Entity">
+          <bpmn:incoming>Flow_Entity_Yes</bpmn:incoming>
+          <bpmn:outgoing>Flow_Linked</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_CreateStubEntity" name="Create Stub&#10;Entity&#10;(TTL=90 days)">
+          <bpmn:incoming>Flow_Entity_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_Stub</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:endEvent id="End_Entity" name="Entities&#10;Resolved">
+          <bpmn:incoming>Flow_Linked</bpmn:incoming>
+          <bpmn:incoming>Flow_Stub</bpmn:incoming>
+        </bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_Entity_Start" sourceRef="Start_Entity" targetRef="Task_ExtractMerchant"/>
+        <bpmn:sequenceFlow id="Flow_Merchant_Extract" sourceRef="Task_ExtractMerchant" targetRef="Task_LookupRegistry"/>
+        <bpmn:sequenceFlow id="Flow_Lookup" sourceRef="Task_LookupRegistry" targetRef="Gateway_RegistryMatch"/>
+        <bpmn:sequenceFlow id="Flow_Match_Yes" name="Yes" sourceRef="Gateway_RegistryMatch" targetRef="Gateway_FuzzyMatch"/>
+        <bpmn:sequenceFlow id="Flow_Match_No" name="No" sourceRef="Gateway_RegistryMatch" targetRef="Task_FuzzyMatch"/>
+        <bpmn:sequenceFlow id="Flow_Fuzzy" sourceRef="Task_FuzzyMatch" targetRef="Gateway_FuzzyMatch"/>
+        <bpmn:sequenceFlow id="Flow_Entity_Yes" name="Yes" sourceRef="Gateway_FuzzyMatch" targetRef="Task_LinkEntity"/>
+        <bpmn:sequenceFlow id="Flow_Entity_No" name="No" sourceRef="Gateway_FuzzyMatch" targetRef="Task_CreateStubEntity"/>
+        <bpmn:sequenceFlow id="Flow_Linked" sourceRef="Task_LinkEntity" targetRef="End_Entity"/>
+        <bpmn:sequenceFlow id="Flow_Stub" sourceRef="Task_CreateStubEntity" targetRef="End_Entity"/>
+      </bpmn:subProcess>
+
+      <!-- Transaction Clusterer (duplicate detection) -->
+      <bpmn:subProcess id="SubProcess_TransactionClusterer" name="Transaction Clusterer (Duplicate Detection)">
+        <bpmn:incoming>Flow_Entity_Matched</bpmn:incoming>
+        <bpmn:outgoing>Flow_Transactions_Clustered</bpmn:outgoing>
+
+        <bpmn:startEvent id="Start_TxnCluster" name="Start">
+          <bpmn:outgoing>Flow_Txn_Start</bpmn:outgoing>
+        </bpmn:startEvent>
+
+        <bpmn:task id="Task_ComputeDateSignal" name="Compute&#10;Date Signal&#10;(±2 days)&#10;weight=0.3">
+          <bpmn:incoming>Flow_Txn_Start</bpmn:incoming>
+          <bpmn:outgoing>Flow_Date_Signal</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ComputeAmountSignal" name="Compute&#10;Amount Signal&#10;(±$0.01)&#10;weight=0.4">
+          <bpmn:incoming>Flow_Date_Signal</bpmn:incoming>
+          <bpmn:outgoing>Flow_Amount_Signal</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ComputeDescriptionSignal" name="Compute&#10;Description Signal&#10;(fuzzy 0.8)&#10;weight=0.3">
+          <bpmn:incoming>Flow_Amount_Signal</bpmn:incoming>
+          <bpmn:outgoing>Flow_Desc_Signal</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_ComputeAccountSignal" name="Compute&#10;Account Signal&#10;(exact match)&#10;bonus">
+          <bpmn:incoming>Flow_Desc_Signal</bpmn:incoming>
+          <bpmn:outgoing>Flow_Account_Signal</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_CombineScores" name="Combine&#10;Similarity Scores&#10;(weighted sum)">
+          <bpmn:incoming>Flow_Account_Signal</bpmn:incoming>
+          <bpmn:outgoing>Flow_Combined</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_Threshold" name="Score ≥&#10;0.85?">
+          <bpmn:incoming>Flow_Combined</bpmn:incoming>
+          <bpmn:outgoing>Flow_Above_Threshold</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Below_Threshold</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <bpmn:task id="Task_UnionFind" name="Union-Find&#10;Merge Cluster">
+          <bpmn:incoming>Flow_Above_Threshold</bpmn:incoming>
+          <bpmn:outgoing>Flow_Merged</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_SeparateCluster" name="Keep as&#10;Separate">
+          <bpmn:incoming>Flow_Below_Threshold</bpmn:incoming>
+          <bpmn:outgoing>Flow_Separate</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_CheckConstraints" name="Check&#10;Constraints&#10;(no 2 txns&#10;same second)">
+          <bpmn:incoming>Flow_Merged</bpmn:incoming>
+          <bpmn:incoming>Flow_Separate</bpmn:incoming>
+          <bpmn:outgoing>Flow_Constraints</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:task id="Task_CreateClusterSets" name="Create&#10;ClusterSet&#10;Records">
+          <bpmn:incoming>Flow_Constraints</bpmn:incoming>
+          <bpmn:outgoing>Flow_ClusterSets</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:endEvent id="End_TxnCluster" name="Clusters&#10;Created">
+          <bpmn:incoming>Flow_ClusterSets</bpmn:incoming>
+        </bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_Txn_Start" sourceRef="Start_TxnCluster" targetRef="Task_ComputeDateSignal"/>
+        <bpmn:sequenceFlow id="Flow_Date_Signal" sourceRef="Task_ComputeDateSignal" targetRef="Task_ComputeAmountSignal"/>
+        <bpmn:sequenceFlow id="Flow_Amount_Signal" sourceRef="Task_ComputeAmountSignal" targetRef="Task_ComputeDescriptionSignal"/>
+        <bpmn:sequenceFlow id="Flow_Desc_Signal" sourceRef="Task_ComputeDescriptionSignal" targetRef="Task_ComputeAccountSignal"/>
+        <bpmn:sequenceFlow id="Flow_Account_Signal" sourceRef="Task_ComputeAccountSignal" targetRef="Task_CombineScores"/>
+        <bpmn:sequenceFlow id="Flow_Combined" sourceRef="Task_CombineScores" targetRef="Gateway_Threshold"/>
+        <bpmn:sequenceFlow id="Flow_Above_Threshold" name="Yes" sourceRef="Gateway_Threshold" targetRef="Task_UnionFind"/>
+        <bpmn:sequenceFlow id="Flow_Below_Threshold" name="No" sourceRef="Gateway_Threshold" targetRef="Task_SeparateCluster"/>
+        <bpmn:sequenceFlow id="Flow_Merged" sourceRef="Task_UnionFind" targetRef="Task_CheckConstraints"/>
+        <bpmn:sequenceFlow id="Flow_Separate" sourceRef="Task_SeparateCluster" targetRef="Task_CheckConstraints"/>
+        <bpmn:sequenceFlow id="Flow_Constraints" sourceRef="Task_CheckConstraints" targetRef="Task_CreateClusterSets"/>
+        <bpmn:sequenceFlow id="Flow_ClusterSets" sourceRef="Task_CreateClusterSets" targetRef="End_TxnCluster"/>
+      </bpmn:subProcess>
+
+      <bpmn:endEvent id="End_Cluster" name="Clustering&#10;Complete">
+        <bpmn:incoming>Flow_Transactions_Clustered</bpmn:incoming>
+      </bpmn:endEvent>
+
+      <!-- Sequence Flows -->
+      <bpmn:sequenceFlow id="Flow_Cluster_Start" sourceRef="Start_Cluster" targetRef="Task_LoadObservations"/>
+      <bpmn:sequenceFlow id="Flow_Load_Obs" sourceRef="Task_LoadObservations" targetRef="SubProcess_EntityMatcher"/>
+      <bpmn:sequenceFlow id="Flow_Entity_Matched" sourceRef="SubProcess_EntityMatcher" targetRef="SubProcess_TransactionClusterer"/>
+      <bpmn:sequenceFlow id="Flow_Transactions_Clustered" sourceRef="SubProcess_TransactionClusterer" targetRef="End_Cluster"/>
+    </bpmn:subProcess>
+
+    <!-- ============================================ -->
+    <!-- PHASE 3: RECONCILIATION (Build Truth) -->
+    <!-- ============================================ -->
+    <bpmn:subProcess id="SubProcess_Reconciliation" name="PHASE 3: RECONCILIATION (Build Canonical Truth)">
+      <bpmn:incoming>Flow_Cluster_To_Reconcile</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reconcile_To_Canonical</bpmn:outgoing>
+
+      <bpmn:startEvent id="Start_Reconcile" name="Start&#10;Reconciliation">
+        <bpmn:outgoing>Flow_Reconcile_Start</bpmn:outgoing>
+      </bpmn:startEvent>
+
+      <bpmn:task id="Task_ForEachCluster" name="For Each&#10;ClusterSet">
+        <bpmn:incoming>Flow_Reconcile_Start</bpmn:incoming>
+        <bpmn:outgoing>Flow_Each_Cluster</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:task id="Task_LoadObsInCluster" name="Load All&#10;Observations&#10;in Cluster">
+        <bpmn:incoming>Flow_Each_Cluster</bpmn:incoming>
+        <bpmn:outgoing>Flow_Loaded_Obs</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Per-Field Reconciliation Loop -->
+      <bpmn:subProcess id="SubProcess_FieldReconciliation" name="Per-Field Reconciliation">
+        <bpmn:incoming>Flow_Loaded_Obs</bpmn:incoming>
+        <bpmn:outgoing>Flow_All_Fields_Done</bpmn:outgoing>
+
+        <bpmn:startEvent id="Start_Field" name="For Each&#10;Field">
+          <bpmn:outgoing>Flow_Field_Start</bpmn:outgoing>
+        </bpmn:startEvent>
+
+        <!-- Strategy 1: Priority -->
+        <bpmn:task id="Task_PriorityStrategy" name="Try Priority&#10;Strategy&#10;(bank > manual)">
+          <bpmn:incoming>Flow_Field_Start</bpmn:incoming>
+          <bpmn:outgoing>Flow_Priority</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_Priority" name="Winner?">
+          <bpmn:incoming>Flow_Priority</bpmn:incoming>
+          <bpmn:outgoing>Flow_Priority_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Priority_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <!-- Strategy 2: Recency -->
+        <bpmn:task id="Task_RecencyStrategy" name="Try Recency&#10;Strategy&#10;(latest valid_from)">
+          <bpmn:incoming>Flow_Priority_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_Recency</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_Recency" name="Winner?">
+          <bpmn:incoming>Flow_Recency</bpmn:incoming>
+          <bpmn:outgoing>Flow_Recency_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Recency_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <!-- Strategy 3: Specificity -->
+        <bpmn:task id="Task_SpecificityStrategy" name="Try Specificity&#10;Strategy&#10;(exact > range)">
+          <bpmn:incoming>Flow_Recency_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_Specificity</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_Specificity" name="Winner?">
+          <bpmn:incoming>Flow_Specificity</bpmn:incoming>
+          <bpmn:outgoing>Flow_Specificity_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Specificity_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <!-- Strategy 4: Consensus -->
+        <bpmn:task id="Task_ConsensusStrategy" name="Try Consensus&#10;Strategy&#10;(weighted vote)">
+          <bpmn:incoming>Flow_Specificity_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_Consensus</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_Consensus" name="Winner?">
+          <bpmn:incoming>Flow_Consensus</bpmn:incoming>
+          <bpmn:outgoing>Flow_Consensus_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Consensus_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <!-- Strategy 5: Validation -->
+        <bpmn:task id="Task_ValidationStrategy" name="Try Validation&#10;Strategy&#10;(plausibility)">
+          <bpmn:incoming>Flow_Consensus_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_Validation</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:exclusiveGateway id="Gateway_Validation" name="Winner?">
+          <bpmn:incoming>Flow_Validation</bpmn:incoming>
+          <bpmn:outgoing>Flow_Validation_Yes</bpmn:outgoing>
+          <bpmn:outgoing>Flow_Validation_No</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+
+        <!-- Final: Take First Value -->
+        <bpmn:task id="Task_TakeFirst" name="Take First&#10;Value&#10;(last resort)">
+          <bpmn:incoming>Flow_Validation_No</bpmn:incoming>
+          <bpmn:outgoing>Flow_First</bpmn:outgoing>
+        </bpmn:task>
+
+        <!-- Record Decision -->
+        <bpmn:task id="Task_RecordDecision" name="Record&#10;Field Decision&#10;(strategy + winner)">
+          <bpmn:incoming>Flow_Priority_Yes</bpmn:incoming>
+          <bpmn:incoming>Flow_Recency_Yes</bpmn:incoming>
+          <bpmn:incoming>Flow_Specificity_Yes</bpmn:incoming>
+          <bpmn:incoming>Flow_Consensus_Yes</bpmn:incoming>
+          <bpmn:incoming>Flow_Validation_Yes</bpmn:incoming>
+          <bpmn:incoming>Flow_First</bpmn:incoming>
+          <bpmn:outgoing>Flow_Recorded</bpmn:outgoing>
+        </bpmn:task>
+
+        <bpmn:endEvent id="End_Field" name="Field&#10;Reconciled">
+          <bpmn:incoming>Flow_Recorded</bpmn:incoming>
+        </bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_Field_Start" sourceRef="Start_Field" targetRef="Task_PriorityStrategy"/>
+        <bpmn:sequenceFlow id="Flow_Priority" sourceRef="Task_PriorityStrategy" targetRef="Gateway_Priority"/>
+        <bpmn:sequenceFlow id="Flow_Priority_Yes" name="Yes" sourceRef="Gateway_Priority" targetRef="Task_RecordDecision"/>
+        <bpmn:sequenceFlow id="Flow_Priority_No" name="No/Tie" sourceRef="Gateway_Priority" targetRef="Task_RecencyStrategy"/>
+        <bpmn:sequenceFlow id="Flow_Recency" sourceRef="Task_RecencyStrategy" targetRef="Gateway_Recency"/>
+        <bpmn:sequenceFlow id="Flow_Recency_Yes" name="Yes" sourceRef="Gateway_Recency" targetRef="Task_RecordDecision"/>
+        <bpmn:sequenceFlow id="Flow_Recency_No" name="No/Tie" sourceRef="Gateway_Recency" targetRef="Task_SpecificityStrategy"/>
+        <bpmn:sequenceFlow id="Flow_Specificity" sourceRef="Task_SpecificityStrategy" targetRef="Gateway_Specificity"/>
+        <bpmn:sequenceFlow id="Flow_Specificity_Yes" name="Yes" sourceRef="Gateway_Specificity" targetRef="Task_RecordDecision"/>
+        <bpmn:sequenceFlow id="Flow_Specificity_No" name="No" sourceRef="Gateway_Specificity" targetRef="Task_ConsensusStrategy"/>
+        <bpmn:sequenceFlow id="Flow_Consensus" sourceRef="Task_ConsensusStrategy" targetRef="Gateway_Consensus"/>
+        <bpmn:sequenceFlow id="Flow_Consensus_Yes" name="Yes" sourceRef="Gateway_Consensus" targetRef="Task_RecordDecision"/>
+        <bpmn:sequenceFlow id="Flow_Consensus_No" name="No" sourceRef="Gateway_Consensus" targetRef="Task_ValidationStrategy"/>
+        <bpmn:sequenceFlow id="Flow_Validation" sourceRef="Task_ValidationStrategy" targetRef="Gateway_Validation"/>
+        <bpmn:sequenceFlow id="Flow_Validation_Yes" name="Yes" sourceRef="Gateway_Validation" targetRef="Task_RecordDecision"/>
+        <bpmn:sequenceFlow id="Flow_Validation_No" name="No" sourceRef="Gateway_Validation" targetRef="Task_TakeFirst"/>
+        <bpmn:sequenceFlow id="Flow_First" sourceRef="Task_TakeFirst" targetRef="Task_RecordDecision"/>
+        <bpmn:sequenceFlow id="Flow_Recorded" sourceRef="Task_RecordDecision" targetRef="End_Field"/>
+      </bpmn:subProcess>
+
+      <!-- Create Canonical Node -->
+      <bpmn:task id="Task_CreateNode" name="Create&#10;Canonical Node&#10;(transaction)">
+        <bpmn:incoming>Flow_All_Fields_Done</bpmn:incoming>
+        <bpmn:outgoing>Flow_Node_Created</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Create Statements for each field -->
+      <bpmn:task id="Task_CreateStatements" name="Create&#10;Statements&#10;(1 per field)">
+        <bpmn:incoming>Flow_Node_Created</bpmn:incoming>
+        <bpmn:outgoing>Flow_Statements_Created</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Add bitemporal data -->
+      <bpmn:task id="Task_AddBitemporal" name="Add Bitemporal&#10;Data&#10;(valid_from, observed_at)">
+        <bpmn:incoming>Flow_Statements_Created</bpmn:incoming>
+        <bpmn:outgoing>Flow_Bitemporal_Added</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Add provenance -->
+      <bpmn:task id="Task_AddProvenance" name="Add Provenance&#10;Chain&#10;(obs → decision)">
+        <bpmn:incoming>Flow_Bitemporal_Added</bpmn:incoming>
+        <bpmn:outgoing>Flow_Provenance_Added</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Create Reconciliation Decision -->
+      <bpmn:task id="Task_CreateDecision" name="Create&#10;Reconciliation&#10;Decision Record">
+        <bpmn:incoming>Flow_Provenance_Added</bpmn:incoming>
+        <bpmn:outgoing>Flow_Decision_Created</bpmn:outgoing>
+      </bpmn:task>
+
+      <!-- Save Everything -->
+      <bpmn:task id="Task_SaveAll" name="Save to&#10;Database&#10;(transactional)">
+        <bpmn:incoming>Flow_Decision_Created</bpmn:incoming>
+        <bpmn:outgoing>Flow_Saved</bpmn:outgoing>
+      </bpmn:task>
+
+      <bpmn:endEvent id="End_Reconcile" name="Canonical&#10;Transaction&#10;Created">
+        <bpmn:incoming>Flow_Saved</bpmn:incoming>
+      </bpmn:endEvent>
+
+      <!-- Sequence Flows -->
+      <bpmn:sequenceFlow id="Flow_Reconcile_Start" sourceRef="Start_Reconcile" targetRef="Task_ForEachCluster"/>
+      <bpmn:sequenceFlow id="Flow_Each_Cluster" sourceRef="Task_ForEachCluster" targetRef="Task_LoadObsInCluster"/>
+      <bpmn:sequenceFlow id="Flow_Loaded_Obs" sourceRef="Task_LoadObsInCluster" targetRef="SubProcess_FieldReconciliation"/>
+      <bpmn:sequenceFlow id="Flow_All_Fields_Done" sourceRef="SubProcess_FieldReconciliation" targetRef="Task_CreateNode"/>
+      <bpmn:sequenceFlow id="Flow_Node_Created" sourceRef="Task_CreateNode" targetRef="Task_CreateStatements"/>
+      <bpmn:sequenceFlow id="Flow_Statements_Created" sourceRef="Task_CreateStatements" targetRef="Task_AddBitemporal"/>
+      <bpmn:sequenceFlow id="Flow_Bitemporal_Added" sourceRef="Task_AddBitemporal" targetRef="Task_AddProvenance"/>
+      <bpmn:sequenceFlow id="Flow_Provenance_Added" sourceRef="Task_AddProvenance" targetRef="Task_CreateDecision"/>
+      <bpmn:sequenceFlow id="Flow_Decision_Created" sourceRef="Task_CreateDecision" targetRef="Task_SaveAll"/>
+      <bpmn:sequenceFlow id="Flow_Saved" sourceRef="Task_SaveAll" targetRef="End_Reconcile"/>
+    </bpmn:subProcess>
+
+    <!-- ============================================ -->
+    <!-- FINAL: Return Results -->
+    <!-- ============================================ -->
+    <bpmn:task id="Task_BuildSnapshot" name="Build Node&#10;Snapshot&#10;(materialized view)">
+      <bpmn:incoming>Flow_Reconcile_To_Canonical</bpmn:incoming>
+      <bpmn:outgoing>Flow_Snapshot</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_ReturnResults" name="Return&#10;Pipeline Result&#10;(nodes, statements)">
+      <bpmn:incoming>Flow_Snapshot</bpmn:incoming>
+      <bpmn:outgoing>Flow_Return</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="End_Success" name="Pipeline&#10;Complete">
+      <bpmn:incoming>Flow_Return</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Main Process Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_Upload_To_Store" sourceRef="StartEvent_Upload" targetRef="Task_StoreArtifact"/>
+    <bpmn:sequenceFlow id="Flow_Store_To_Hash" sourceRef="Task_StoreArtifact" targetRef="Task_CalculateHash"/>
+    <bpmn:sequenceFlow id="Flow_Hash_To_DupCheck" sourceRef="Task_CalculateHash" targetRef="Gateway_DuplicateCheck"/>
+    <bpmn:sequenceFlow id="Flow_Duplicate_Yes" name="Yes" sourceRef="Gateway_DuplicateCheck" targetRef="Task_ReturnExisting"/>
+    <bpmn:sequenceFlow id="Flow_Duplicate_No" name="No" sourceRef="Gateway_DuplicateCheck" targetRef="SubProcess_Extraction"/>
+    <bpmn:sequenceFlow id="Flow_Duplicate_To_End" sourceRef="Task_ReturnExisting" targetRef="End_Duplicate"/>
+    <bpmn:sequenceFlow id="Flow_Extract_To_Cluster" sourceRef="SubProcess_Extraction" targetRef="SubProcess_Clustering"/>
+    <bpmn:sequenceFlow id="Flow_Cluster_To_Reconcile" sourceRef="SubProcess_Clustering" targetRef="SubProcess_Reconciliation"/>
+    <bpmn:sequenceFlow id="Flow_Reconcile_To_Canonical" sourceRef="SubProcess_Reconciliation" targetRef="Task_BuildSnapshot"/>
+    <bpmn:sequenceFlow id="Flow_Snapshot" sourceRef="Task_BuildSnapshot" targetRef="Task_ReturnResults"/>
+    <bpmn:sequenceFlow id="Flow_Return" sourceRef="Task_ReturnResults" targetRef="End_Success"/>
+
+  </bpmn:process>
+
+  <!-- Diagram Layout (positioning) -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="LifeOS_Pipeline">
+
+      <!-- Start Event -->
+      <bpmndi:BPMNShape id="StartEvent_Upload_di" bpmnElement="StartEvent_Upload">
+        <dc:Bounds x="152" y="102" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Store Artifact -->
+      <bpmndi:BPMNShape id="Task_StoreArtifact_di" bpmnElement="Task_StoreArtifact">
+        <dc:Bounds x="240" y="80" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Calculate Hash -->
+      <bpmndi:BPMNShape id="Task_CalculateHash_di" bpmnElement="Task_CalculateHash">
+        <dc:Bounds x="390" y="80" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Duplicate Check Gateway -->
+      <bpmndi:BPMNShape id="Gateway_DuplicateCheck_di" bpmnElement="Gateway_DuplicateCheck" isMarkerVisible="true">
+        <dc:Bounds x="540" y="95" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Return Existing -->
+      <bpmndi:BPMNShape id="Task_ReturnExisting_di" bpmnElement="Task_ReturnExisting">
+        <dc:Bounds x="640" y="200" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <!-- End Duplicate -->
+      <bpmndi:BPMNShape id="End_Duplicate_di" bpmnElement="End_Duplicate">
+        <dc:Bounds x="790" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <!-- PHASE 1: Extraction SubProcess -->
+      <bpmndi:BPMNShape id="SubProcess_Extraction_di" bpmnElement="SubProcess_Extraction" isExpanded="true">
+        <dc:Bounds x="640" y="350" width="800" height="600"/>
+      </bpmndi:BPMNShape>
+
+      <!-- PHASE 2: Clustering SubProcess -->
+      <bpmndi:BPMNShape id="SubProcess_Clustering_di" bpmnElement="SubProcess_Clustering" isExpanded="true">
+        <dc:Bounds x="152" y="1050" width="1300" height="800"/>
+      </bpmndi:BPMNShape>
+
+      <!-- PHASE 3: Reconciliation SubProcess -->
+      <bpmndi:BPMNShape id="SubProcess_Reconciliation_di" bpmnElement="SubProcess_Reconciliation" isExpanded="true">
+        <dc:Bounds x="152" y="1950" width="1300" height="900"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Build Snapshot -->
+      <bpmndi:BPMNShape id="Task_BuildSnapshot_di" bpmnElement="Task_BuildSnapshot">
+        <dc:Bounds x="500" y="2950" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Return Results -->
+      <bpmndi:BPMNShape id="Task_ReturnResults_di" bpmnElement="Task_ReturnResults">
+        <dc:Bounds x="650" y="2950" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <!-- End Success -->
+      <bpmndi:BPMNShape id="End_Success_di" bpmnElement="End_Success">
+        <dc:Bounds x="800" y="2972" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Edges (simplified - bpmn.io will auto-route) -->
+      <bpmndi:BPMNEdge id="Flow_Upload_To_Store_di" bpmnElement="Flow_Upload_To_Store">
+        <di:waypoint x="188" y="120"/>
+        <di:waypoint x="240" y="120"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Store_To_Hash_di" bpmnElement="Flow_Store_To_Hash">
+        <di:waypoint x="340" y="120"/>
+        <di:waypoint x="390" y="120"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Hash_To_DupCheck_di" bpmnElement="Flow_Hash_To_DupCheck">
+        <di:waypoint x="490" y="120"/>
+        <di:waypoint x="540" y="120"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Duplicate_Yes_di" bpmnElement="Flow_Duplicate_Yes">
+        <di:waypoint x="565" y="145"/>
+        <di:waypoint x="565" y="240"/>
+        <di:waypoint x="640" y="240"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Duplicate_No_di" bpmnElement="Flow_Duplicate_No">
+        <di:waypoint x="565" y="145"/>
+        <di:waypoint x="565" y="650"/>
+        <di:waypoint x="640" y="650"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Duplicate_To_End_di" bpmnElement="Flow_Duplicate_To_End">
+        <di:waypoint x="740" y="240"/>
+        <di:waypoint x="790" y="240"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Extract_To_Cluster_di" bpmnElement="Flow_Extract_To_Cluster">
+        <di:waypoint x="1040" y="950"/>
+        <di:waypoint x="1040" y="1050"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Cluster_To_Reconcile_di" bpmnElement="Flow_Cluster_To_Reconcile">
+        <di:waypoint x="800" y="1850"/>
+        <di:waypoint x="800" y="1950"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Reconcile_To_Canonical_di" bpmnElement="Flow_Reconcile_To_Canonical">
+        <di:waypoint x="550" y="2850"/>
+        <di:waypoint x="550" y="2950"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Snapshot_di" bpmnElement="Flow_Snapshot">
+        <di:waypoint x="600" y="2990"/>
+        <di:waypoint x="650" y="2990"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Return_di" bpmnElement="Flow_Return">
+        <di:waypoint x="750" y="2990"/>
+        <di:waypoint x="800" y="2990"/>
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+</bpmn:definitions>

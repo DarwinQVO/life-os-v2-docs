@@ -9,9 +9,10 @@ dist/
 build/
 
 # Database
-*.db
-*.sqlite
-*.sqlite3
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+!data/.gitkeep
 
 # Environment
 .env
@@ -36,4 +37,17 @@ data/artifacts/*
 !data/artifacts/.gitkeep
 
 # Logs
+logs/
 *.log
+
+# Node
+node_modules/
+package-lock.json
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
+
+# Archives
+archives/
