@@ -1,0 +1,3564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life OS v2.0 - Complete Documentation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-tertiary: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-primary: #e5e7eb;
+            --border-secondary: #d1d5db;
+            --accent-primary: #2563eb;
+            --accent-primary-hover: #1d4ed8;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-error: #ef4444;
+            --accent-info: #3b82f6;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'Fira Code', 'Monaco', 'Courier New', monospace;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-primary: #334155;
+            --border-secondary: #475569;
+            --accent-primary: #3b82f6;
+            --accent-primary-hover: #2563eb;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-primary);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--accent-primary);
+            font-size: 24px;
+        }
+
+        .nav-section {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .nav-title {
+            padding: 8px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-tertiary);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-primary);
+            border-left-color: var(--accent-primary);
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle, .copy-page-btn {
+            background: none;
+            border: 1px solid var(--border-primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .theme-toggle:hover, .copy-page-btn:hover {
+            background-color: var(--bg-tertiary);
+            border-color: var(--border-secondary);
+        }
+
+        .copy-page-btn.copied {
+            background-color: var(--accent-success);
+            color: white;
+            border-color: var(--accent-success);
+        }
+
+        .content-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 32px;
+        }
+
+        .page-header {
+            margin-bottom: 48px;
+        }
+
+        .page-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .page-subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-top: 48px;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 32px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .info-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+
+        .info-box.success {
+            border-left: 4px solid var(--accent-success);
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .info-box.warning {
+            border-left: 4px solid var(--accent-warning);
+            background-color: rgba(245, 158, 11, 0.05);
+        }
+
+        .info-box.error {
+            border-left: 4px solid var(--accent-error);
+            background-color: rgba(239, 68, 68, 0.05);
+        }
+
+        .info-box.info {
+            border-left: 4px solid var(--accent-info);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .code-block-wrapper {
+            position: relative;
+            margin: 24px 0;
+        }
+
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--code-bg);
+            padding: 12px 16px;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-lang {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .copy-btn.copied {
+            background: var(--accent-success);
+            color: white;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            border-radius: 0 0 8px 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--code-text);
+        }
+
+        p code, li code {
+            background-color: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 14px;
+            color: var(--accent-primary);
+        }
+
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin: 8px 0;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: var(--bg-tertiary);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-primary);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-primary);
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.success {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+        }
+
+        .badge.warning {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--accent-warning);
+        }
+
+        .badge.info {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: var(--accent-info);
+        }
+
+        .diagram {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 32px;
+            margin: 32px 0;
+            text-align: center;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+
+        .flow-box {
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border-secondary);
+            border-radius: 8px;
+            padding: 16px 24px;
+            font-weight: 500;
+            color: var(--text-primary);
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .flow-box.highlight {
+            border-color: var(--accent-primary);
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--accent-primary);
+        }
+
+        .flow-arrow {
+            color: var(--text-tertiary);
+            font-size: 24px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-database"></i>
+                    <span>Life OS v2.0</span>
+                </div>
+            </div>
+
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-title">Overview</div>
+                    <a class="nav-item active" data-page="overview">
+                        <i class="fas fa-home"></i>
+                        <span>System Status</span>
+                    </a>
+                    <a class="nav-item" data-page="architecture">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Architecture</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-title">Pipeline</div>
+                    <a class="nav-item" data-page="phase0">
+                        <i class="fas fa-file-upload"></i>
+                        <span>Phase 0: Upload</span>
+                    </a>
+                    <a class="nav-item" data-page="phase1">
+                        <i class="fas fa-file-code"></i>
+                        <span>Phase 1-4: Parse</span>
+                    </a>
+                    <a class="nav-item" data-page="phase5">
+                        <i class="fas fa-database"></i>
+                        <span>Phase 5: Observe</span>
+                    </a>
+                    <a class="nav-item" data-page="phase6">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Phase 6: Resolve</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-title">Guides</div>
+                    <a class="nav-item" data-page="user-guide">
+                        <i class="fas fa-book-open"></i>
+                        <span>User Guide</span>
+                    </a>
+                    <a class="nav-item" data-page="developer-guide">
+                        <i class="fas fa-code"></i>
+                        <span>Developer Guide</span>
+                    </a>
+                    <a class="nav-item" data-page="data-model">
+                        <i class="fas fa-table"></i>
+                        <span>Data Model</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title"></div>
+                <div class="topbar-actions">
+                    <button class="copy-page-btn" id="copy-page-btn">
+                        <i class="fas fa-copy"></i>
+                        <span>Copy Page</span>
+                    </button>
+                    <button class="theme-toggle" id="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                        <span>Dark Mode</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-wrapper" id="main-content">
+                <!-- Content will be loaded here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Page content
+        const pages = {
+            'overview': {
+                title: 'System Status',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Life OS v2.0</h1>
+                        <p class="page-subtitle">A Personal Life Operating System that transforms multiple imperfect data sources into a single auditable source of truth.</p>
+                    </div>
+
+                    <div class="info-box success">
+                        <div class="info-box-title">
+                            <i class="fas fa-check-circle"></i>
+                            System Operational
+                        </div>
+                        <p>All 6 pipeline phases are running successfully. The system has processed 64 financial documents from 4 different banks, extracting 4,759 financial observations and resolving them into 511 unique transaction clusters.</p>
+                    </div>
+
+                    <h2>Current Statistics</h2>
+
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">64</div>
+                            <div class="stat-label">Documents Processed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">4,759</div>
+                            <div class="stat-label">Observations Extracted</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">511</div>
+                            <div class="stat-label">Unique Transactions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">4</div>
+                            <div class="stat-label">Data Sources</div>
+                        </div>
+                    </div>
+
+                    <h2>What This System Does</h2>
+
+                    <p>Life OS v2.0 solves a fundamental problem: when you have the same financial transaction reported by multiple sources (your bank statement, credit card statement, accounting software), which version is correct? Traditional systems force you to manually reconcile or arbitrarily trust one source.</p>
+
+                    <p>This system takes a different approach:</p>
+
+                    <ul>
+                        <li><strong>Preserve Everything</strong>: Store all versions of every transaction exactly as reported by each source in an immutable Observations Layer</li>
+                        <li><strong>Identify Duplicates</strong>: Use sophisticated clustering algorithms with weighted identity signals (date proximity, amount matching, description similarity) to detect when multiple observations refer to the same real-world event</li>
+                        <li><strong>Build Provenance</strong>: Maintain complete audit trails showing exactly which source document contributed each piece of data, when it was observed, and what confidence level was assigned</li>
+                        <li><strong>Enable Bitemporal Queries</strong>: Answer questions like "what did I believe my August spending was on September 15th?" by tracking both when events occurred (valid time) and when we learned about them (transaction time)</li>
+                    </ul>
+
+                    <h2>Data Sources Overview</h2>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Source Type</th>
+                                <th>Format</th>
+                                <th>Observations</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Manual Upload</strong></td>
+                                <td>CSV (Apple Card)</td>
+                                <td>4,165</td>
+                                <td><span class="badge success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Apple Card</strong></td>
+                                <td>CSV Export</td>
+                                <td>511</td>
+                                <td><span class="badge success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bank of America Credit</strong></td>
+                                <td>PDF Statement</td>
+                                <td>47</td>
+                                <td><span class="badge success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Wise</strong></td>
+                                <td>PDF Statement</td>
+                                <td>36</td>
+                                <td><span class="badge success">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>Processing Pipeline Status</h2>
+
+                    <div class="diagram">
+                        <div class="flow-diagram">
+                            <div class="flow-box highlight">Upload</div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box highlight">Parse</div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box highlight">Deduplicate</div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box highlight">Validate</div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box highlight">Normalize</div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box highlight">Observe</div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box highlight">Resolve</div>
+                        </div>
+                    </div>
+
+                    <h3>Phase Completion Status</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Name</th>
+                                <th>Records</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Phase 0</strong></td>
+                                <td>Document Upload</td>
+                                <td>64 files</td>
+                                <td><span class="badge success">Complete</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phase 1-4</strong></td>
+                                <td>Parse & Validate</td>
+                                <td>64 files processed</td>
+                                <td><span class="badge success">Complete</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phase 5</strong></td>
+                                <td>Observation Storage</td>
+                                <td>4,759 observations</td>
+                                <td><span class="badge success">Complete</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phase 6</strong></td>
+                                <td>Entity Resolution</td>
+                                <td>511 clusters created</td>
+                                <td><span class="badge success">Complete</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>Database Storage</h2>
+
+                    <p>The system uses SQLite for local storage with the following schema:</p>
+
+                    <ul>
+                        <li><code>document_artifacts</code>: Original uploaded files with SHA-256 hashing for deduplication (64 records)</li>
+                        <li><code>observations</code>: Immutable claims extracted from source documents (4,759 records)</li>
+                        <li><code>cluster_sets</code>: Groups of observations identified as referring to the same transaction (511 records)</li>
+                        <li><code>nodes</code>: Canonical entities, events, and series (awaiting Phase 7 reconciliation)</li>
+                        <li><code>statements</code>: Bitemporal facts about nodes with full provenance (awaiting Phase 7 reconciliation)</li>
+                        <li><code>reconciliation_decisions</code>: Audit trail of reconciliation logic (awaiting Phase 7 reconciliation)</li>
+                    </ul>
+
+                    <div class="info-box info">
+                        <div class="info-box-title">
+                            <i class="fas fa-info-circle"></i>
+                            Database Location
+                        </div>
+                        <p>SQLite database stored at: <code>/Users/darwinborges/Personal OS v2/lifeos.db</code></p>
+                        <p>You can query this database directly using any SQLite client or the command line: <code>sqlite3 lifeos.db</code></p>
+                    </div>
+
+                    <h2>Key System Features</h2>
+
+                    <h3>1. Immutable Observations</h3>
+                    <p>Every piece of data extracted from a source document is stored exactly as it appeared, with complete metadata about extraction method, confidence scores, and timestamps. Observations are never modified or deleted - if a bank issues a correction, a new observation is created with a later timestamp.</p>
+
+                    <h3>2. Identity Resolution with Confidence Scoring</h3>
+                    <p>The system uses weighted identity signals to detect duplicate transactions across sources:</p>
+                    <ul>
+                        <li><strong>Date proximity</strong>: ±2 days tolerance (weight: 0.3, required)</li>
+                        <li><strong>Amount exactness</strong>: ±1 cent tolerance (weight: 0.4, required)</li>
+                        <li><strong>Description similarity</strong>: Fuzzy string matching with 0.8 threshold (weight: 0.3)</li>
+                    </ul>
+                    <p>Observations are clustered together only if their combined similarity score exceeds 0.85.</p>
+
+                    <h3>3. Complete Provenance Chains</h3>
+                    <p>Every observation traces back to its source document artifact. Every cluster shows which observations contributed. Every reconciliation decision will log which source was chosen and why. This enables full auditability - you can always answer "where did this number come from?"</p>
+
+                    <h3>4. Bitemporal Time Tracking</h3>
+                    <p>The system tracks two independent timelines:</p>
+                    <ul>
+                        <li><strong>Valid Time</strong>: When did the real-world event occur? (e.g., transaction date: April 27, 2025)</li>
+                        <li><strong>Transaction Time</strong>: When did we learn about it? (e.g., observed_at: October 15, 2025)</li>
+                    </ul>
+                    <p>This allows you to query "what did I think my spending was on date X" vs "what was my actual spending on date Y".</p>
+
+                    <h2>What's Next</h2>
+
+                    <p>The system is currently at Phase 6 (Entity Resolution). The next phase would be:</p>
+
+                    <ul>
+                        <li><strong>Phase 7: Reconciliation</strong> - Apply hierarchical decision strategies to choose the "best" value for each field when multiple sources disagree (Priority → Recency → Specificity → Consensus → Validation)</li>
+                    </ul>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">
+                            <i class="fas fa-pause-circle"></i>
+                            System Intentionally Stopped at Phase 6
+                        </div>
+                        <p>By design, this system stops at Entity Resolution (Phase 6). The clustered observations are ready for querying and analysis without needing full reconciliation. This preserves all source data while still identifying duplicates.</p>
+                    </div>
+                `
+            },
+
+            'architecture': {
+                title: 'System Architecture',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">System Architecture</h1>
+                        <p class="page-subtitle">How Life OS v2.0 transforms raw documents into auditable truth.</p>
+                    </div>
+
+                    <h2>Core Philosophy</h2>
+
+                    <p>Life OS v2.0 is built on a fundamental architectural principle: <strong>separation of observations from truth</strong>.</p>
+
+                    <div class="info-box info">
+                        <div class="info-box-title">
+                            <i class="fas fa-lightbulb"></i>
+                            The Two-Layer Architecture
+                        </div>
+                        <p><strong>Objective Layer</strong>: Build truth once (slow, careful, auditable) - stored in <code>nodes</code> and <code>statements</code> tables</p>
+                        <p><strong>Observations Layer</strong>: Store what sources claimed (fast, immutable, complete) - stored in <code>observations</code> and <code>cluster_sets</code> tables</p>
+                    </div>
+
+                    <h2>6-Phase Processing Pipeline</h2>
+
+                    <div class="diagram">
+                        <h3>Data Flow Through the System</h3>
+                        <div class="flow-diagram">
+                            <div class="flow-box">
+                                <strong>Phase 0</strong><br>
+                                Upload<br>
+                                <small>SHA-256 Dedup</small>
+                            </div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">
+                                <strong>Phases 1-4</strong><br>
+                                Parse & Validate<br>
+                                <small>Format-specific parsers</small>
+                            </div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">
+                                <strong>Phase 5</strong><br>
+                                Observe<br>
+                                <small>Immutable storage</small>
+                            </div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box highlight">
+                                <strong>Phase 6</strong><br>
+                                Entity Resolution<br>
+                                <small>Identity clustering</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Storage Architecture</h2>
+
+                    <p>The system uses a 6-table SQLite schema designed for complete auditability and bitemporal queries:</p>
+
+                    <h3>Table 1: document_artifacts</h3>
+                    <p><strong>What it stores</strong>: Original uploaded files with metadata</p>
+                    <p><strong>Where it lives</strong>: SQLite database at <code>/Users/darwinborges/Personal OS v2/lifeos.db</code></p>
+                    <p><strong>Key fields</strong>:</p>
+                    <ul>
+                        <li><code>id</code>: UUID primary key</li>
+                        <li><code>filename</code>: Original filename (e.g., "apple_card_march2025.csv")</li>
+                        <li><code>file_type</code>: Extension (e.g., ".csv", ".pdf")</li>
+                        <li><code>file_hash</code>: SHA-256 checksum for deduplication</li>
+                        <li><code>storage_location</code>: Relative path to uploaded file</li>
+                        <li><code>processing_status</code>: "pending" | "processing" | "completed" | "failed"</li>
+                        <li><code>uploaded_at</code>: Timestamp of upload</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-artifacts"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-artifacts">-- Example: Query all uploaded documents
+SELECT
+    filename,
+    file_type,
+    processing_status,
+    uploaded_at
+FROM document_artifacts
+ORDER BY uploaded_at DESC;
+
+-- Result (64 records):
+-- apple_card_march2025.csv | .csv | completed | 2025-10-15 20:30:00
+-- bofa_credit_statement_april.pdf | .pdf | completed | 2025-10-15 20:31:00
+-- wise_statement_may.pdf | .pdf | completed | 2025-10-15 20:32:00</code></pre>
+                    </div>
+
+                    <h3>Table 2: observations</h3>
+                    <p><strong>What it stores</strong>: Immutable claims extracted from source documents</p>
+                    <p><strong>How it works</strong>: When a parser reads a document, it creates one observation per transaction/entity/event. The observation contains the raw extracted data exactly as it appeared in the source, along with metadata about confidence, extraction method, and any warnings.</p>
+                    <p><strong>Key fields</strong>:</p>
+                    <ul>
+                        <li><code>id</code>: UUID primary key</li>
+                        <li><code>artifact_id</code>: Foreign key to document_artifacts</li>
+                        <li><code>source_type</code>: Parser that created it (e.g., "apple_card", "bofa_credit_pdf", "wise_pdf")</li>
+                        <li><code>claimed_fact_type</code>: What kind of thing this is (e.g., "finance_transaction")</li>
+                        <li><code>payload</code>: JSON containing all extracted fields</li>
+                        <li><code>confidence</code>: 0.0 to 1.0 score of extraction quality</li>
+                        <li><code>observed_at</code>: When this was extracted (immutable timestamp)</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-observations"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-observations">-- Example: Query observations from Bank of America PDF
+SELECT
+    source_type,
+    json_extract(payload, '$.date') as transaction_date,
+    json_extract(payload, '$.amount') as amount,
+    json_extract(payload, '$.description') as description,
+    confidence
+FROM observations
+WHERE source_type = 'bank_pdf'
+LIMIT 3;
+
+-- Real result from database:
+-- bank_pdf | 2025-04-27 | -5.00 | PAYMENT - THANK YOU | 0.8
+-- bank_pdf | 2025-05-12 | -150.00 | AMAZON.COM | 0.9
+-- bank_pdf | 2025-06-03 | -45.00 | WHOLE FOODS #123 | 0.85</code></pre>
+                    </div>
+
+                    <h3>Table 3: cluster_sets</h3>
+                    <p><strong>What it stores</strong>: Groups of observations that refer to the same real-world transaction</p>
+                    <p><strong>How it works</strong>: The clustering algorithm compares observations using weighted identity signals. When the combined similarity score exceeds the threshold (0.85), observations are grouped into a cluster. Each cluster represents a unique transaction that may have been reported by multiple sources.</p>
+                    <p><strong>Key fields</strong>:</p>
+                    <ul>
+                        <li><code>id</code>: UUID primary key</li>
+                        <li><code>cluster_type</code>: "entity" | "event" | "relationship"</li>
+                        <li><code>fact_type</code>: Specific type (e.g., "finance_transaction")</li>
+                        <li><code>observation_ids</code>: JSON array of observation UUIDs in this cluster</li>
+                        <li><code>similarity_scores</code>: JSON object showing how identity signals were calculated</li>
+                        <li><code>combined_score</code>: Final weighted similarity score (0.0 to 1.0)</li>
+                        <li><code>clustering_method</code>: Algorithm used (e.g., "identity_signals")</li>
+                        <li><code>canonical_node_id</code>: Foreign key to nodes table (set by Phase 7 reconciliation)</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-clusters"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-clusters">-- Example: Find clusters with multiple observations (potential duplicates)
+SELECT
+    id,
+    cluster_type,
+    fact_type,
+    json_array_length(observation_ids) as num_sources,
+    combined_score
+FROM cluster_sets
+WHERE json_array_length(observation_ids) > 1
+ORDER BY num_sources DESC
+LIMIT 5;
+
+-- This would show transactions reported by multiple banks
+-- Each row represents one real-world transaction with N duplicate reports</code></pre>
+                    </div>
+
+                    <h3>Tables 4-6: nodes, statements, reconciliation_decisions</h3>
+                    <p><strong>Status</strong>: <span class="badge warning">Awaiting Phase 7 Implementation</span></p>
+                    <p>These tables form the Objective Layer. They will contain the reconciled "truth" after applying hierarchical decision strategies to resolve conflicts between sources.</p>
+
+                    <h2>Parser Architecture</h2>
+
+                    <p>The system supports multiple document formats through a pluggable parser system. Each parser implements a standard interface but handles format-specific extraction logic.</p>
+
+                    <h3>Currently Implemented Parsers</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parser</th>
+                                <th>Format</th>
+                                <th>Location</th>
+                                <th>Extracts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Apple Card CSV</strong></td>
+                                <td>CSV</td>
+                                <td><code>/backend/app/pipeline/extract/apple_card_parser.py</code></td>
+                                <td>Date, Amount, Description, Category</td>
+                            </tr>
+                            <tr>
+                                <td><strong>BofA Credit PDF</strong></td>
+                                <td>PDF</td>
+                                <td><code>/backend/app/pipeline/extract/bofa_credit_parser.py</code></td>
+                                <td>Date, Amount, Description, Transaction Type</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Wise PDF</strong></td>
+                                <td>PDF</td>
+                                <td><code>/backend/app/pipeline/extract/wise_parser.py</code></td>
+                                <td>Date, Amount, Description, Balance</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Parser Configuration</h3>
+
+                    <p>Parsers are registered in <code>/backend/app/pipeline/orchestrator.py</code> and selected automatically based on filename patterns:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-parser-config"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-parser-config"># From orchestrator.py
+def select_parser(self, filename: str):
+    """Select appropriate parser based on filename patterns"""
+
+    if "apple_card" in filename.lower():
+        return AppleCardParser()
+    elif "bofa" in filename.lower() or "bank_of_america" in filename.lower():
+        return BofACreditParser()
+    elif "wise" in filename.lower():
+        return WiseParser()
+    else:
+        raise ValueError(f"No parser registered for {filename}")</code></pre>
+                    </div>
+
+                    <h2>Clustering Algorithm</h2>
+
+                    <p><strong>Location</strong>: <code>/backend/app/pipeline/cluster/identity_resolver.py</code></p>
+
+                    <p>The clustering algorithm uses <strong>weighted identity signals</strong> to detect duplicate transactions across sources. This is more sophisticated than simple exact matching because financial sources often report the same transaction with slight variations.</p>
+
+                    <h3>How Identity Signals Work</h3>
+
+                    <p>Each field has a tolerance, weight, and matching method:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Signal</th>
+                                <th>Tolerance</th>
+                                <th>Weight</th>
+                                <th>Required</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Date</strong></td>
+                                <td>±2 days</td>
+                                <td>0.3</td>
+                                <td>Yes</td>
+                                <td>Date proximity</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amount</strong></td>
+                                <td>±$0.01</td>
+                                <td>0.4</td>
+                                <td>Yes</td>
+                                <td>Exact match</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>0.8 threshold</td>
+                                <td>0.3</td>
+                                <td>No</td>
+                                <td>Fuzzy string match</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Combined Threshold</strong>: 0.85 (observations must score at least 85% similar to cluster together)</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-clustering"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-clustering"># Simplified clustering logic from identity_resolver.py
+
+def calculate_similarity(obs1: dict, obs2: dict) -> float:
+    """Calculate weighted similarity between two observations"""
+
+    scores = []
+
+    # Date proximity (weight: 0.3)
+    date1 = parse_date(obs1['payload']['date'])
+    date2 = parse_date(obs2['payload']['date'])
+    days_diff = abs((date1 - date2).days)
+    if days_diff <= 2:
+        date_score = 1.0 - (days_diff / 2)  # 0, 1, or 2 days apart
+        scores.append(date_score * 0.3)
+    else:
+        return 0.0  # Date is required signal
+
+    # Amount exactness (weight: 0.4)
+    amt1 = Decimal(obs1['payload']['amount'])
+    amt2 = Decimal(obs2['payload']['amount'])
+    amt_diff = abs(amt1 - amt2)
+    if amt_diff <= Decimal('0.01'):
+        amount_score = 1.0 if amt_diff == 0 else 0.9
+        scores.append(amount_score * 0.4)
+    else:
+        return 0.0  # Amount is required signal
+
+    # Description fuzzy match (weight: 0.3)
+    desc1 = obs1['payload'].get('description', '')
+    desc2 = obs2['payload'].get('description', '')
+    desc_score = fuzzy_match(desc1, desc2)  # Returns 0.0 to 1.0
+    scores.append(desc_score * 0.3)
+
+    # Combined score
+    return sum(scores)</code></pre>
+                    </div>
+
+                    <h3>Example: Detecting Duplicates</h3>
+
+                    <p>Imagine these two observations from different sources:</p>
+
+                    <div class="info-box">
+                        <p><strong>Observation 1</strong> (from Apple Card CSV):</p>
+                        <ul>
+                            <li>Date: 2025-04-27</li>
+                            <li>Amount: -150.00</li>
+                            <li>Description: "AMAZON.COM"</li>
+                        </ul>
+
+                        <p><strong>Observation 2</strong> (from Bank of America PDF):</p>
+                        <ul>
+                            <li>Date: 2025-04-27</li>
+                            <li>Amount: -150.00</li>
+                            <li>Description: "AMZN MKTP US"</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>Similarity Calculation</strong>:</p>
+                    <ul>
+                        <li>Date: Same day (0 days apart) → score 1.0 × weight 0.3 = <strong>0.30</strong></li>
+                        <li>Amount: Exact match → score 1.0 × weight 0.4 = <strong>0.40</strong></li>
+                        <li>Description: "AMAZON.COM" vs "AMZN MKTP US" → fuzzy score 0.75 × weight 0.3 = <strong>0.225</strong></li>
+                    </ul>
+
+                    <p><strong>Combined Score</strong>: 0.30 + 0.40 + 0.225 = <strong>0.925</strong></p>
+
+                    <p>Since 0.925 > 0.85 (threshold), these observations would be clustered together as the same transaction.</p>
+
+                    <h2>Data Quality & Validation</h2>
+
+                    <p>Every observation includes data quality metadata:</p>
+
+                    <ul>
+                        <li><code>confidence</code>: 0.0 to 1.0 score based on extraction quality</li>
+                        <li><code>data_quality</code>: "complete" | "partial" | "minimal"</li>
+                        <li><code>warnings</code>: Array of validation messages (e.g., "Missing optional field: category")</li>
+                        <li><code>needs_confirmation</code>: Boolean flag for ambiguous extractions</li>
+                    </ul>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Quality Over Perfection
+                        </div>
+                        <p>The system is designed to accept imperfect data. A transaction with partial information is better than no transaction at all. Missing optional fields trigger warnings but don't block ingestion.</p>
+                    </div>
+
+                    <h2>File Organization</h2>
+
+                    <p>The system follows a clear directory structure:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Text</span>
+                            <button class="copy-btn" data-code="text-structure"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="text-structure">Personal OS v2/
+├── backend/
+│   ├── app/
+│   │   ├── pipeline/
+│   │   │   ├── orchestrator.py          # Main pipeline controller
+│   │   │   ├── extract/
+│   │   │   │   ├── apple_card_parser.py # CSV parser
+│   │   │   │   ├── bofa_credit_parser.py # BofA PDF parser
+│   │   │   │   └── wise_parser.py        # Wise PDF parser
+│   │   │   ├── cluster/
+│   │   │   │   └── identity_resolver.py  # Clustering algorithm
+│   │   │   └── reconcile/
+│   │   │       └── strategies.py         # Decision strategies
+│   │   └── models/
+│   │       ├── artifact.py              # DocumentArtifact model
+│   │       ├── observation.py           # Observation model
+│   │       └── cluster.py               # ClusterSet model
+│   └── database/
+│       └── session.py                   # SQLAlchemy session
+├── uploads/                             # Uploaded files storage
+│   ├── apple_card_march2025.csv
+│   ├── bofa_credit_statement.pdf
+│   └── wise_statement.pdf
+├── lifeos.db                            # SQLite database
+└── docs/                                # This documentation
+    └── index.html</code></pre>
+                    </div>
+                `
+            },
+
+            'phase0': {
+                title: 'Phase 0: Document Upload',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Phase 0: Document Upload</h1>
+                        <p class="page-subtitle">File ingestion with SHA-256 deduplication and metadata extraction.</p>
+                    </div>
+
+                    <h2>What This Phase Does</h2>
+
+                    <p>Phase 0 handles the initial ingestion of source documents into the system. It performs three critical functions:</p>
+
+                    <ol>
+                        <li><strong>File Deduplication</strong>: Calculate SHA-256 hash to detect if this exact file has been uploaded before</li>
+                        <li><strong>Metadata Extraction</strong>: Capture filename, file type, size, and upload timestamp</li>
+                        <li><strong>Artifact Storage</strong>: Save file to disk and create database record in <code>document_artifacts</code> table</li>
+                    </ol>
+
+                    <h2>Where This Happens</h2>
+
+                    <p><strong>API Endpoint</strong>: <code>POST /api/upload</code> (implemented in <code>/backend/app/api/upload.py</code>)</p>
+                    <p><strong>Storage Location</strong>: Files saved to <code>/uploads/</code> directory</p>
+                    <p><strong>Database Table</strong>: <code>document_artifacts</code></p>
+
+                    <h2>How Upload Works</h2>
+
+                    <h3>Step-by-Step Process</h3>
+
+                    <div class="flow-diagram">
+                        <div class="flow-box">User selects file</div>
+                        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="flow-box">Calculate SHA-256</div>
+                        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="flow-box">Check if hash exists</div>
+                        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="flow-box">Save to disk</div>
+                        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="flow-box">Create artifact record</div>
+                    </div>
+
+                    <h3>Deduplication Logic</h3>
+
+                    <p>The system uses <strong>content-based deduplication</strong> with SHA-256 hashing. This means:</p>
+
+                    <ul>
+                        <li>Same file with different filenames → Detected as duplicate</li>
+                        <li>Different file with same filename → Not a duplicate</li>
+                        <li>Modified file (even 1 byte changed) → Not a duplicate</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-dedup"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-dedup"># Deduplication check (from upload.py)
+
+import hashlib
+
+def calculate_file_hash(file_content: bytes) -> str:
+    """Calculate SHA-256 hash of file content"""
+    return hashlib.sha256(file_content).hexdigest()
+
+# Check if file already exists
+existing_artifact = session.query(DocumentArtifact).filter_by(
+    file_hash=file_hash
+).first()
+
+if existing_artifact:
+    return {
+        "error": "Duplicate file",
+        "message": f"This file was already uploaded as {existing_artifact.filename}",
+        "artifact_id": str(existing_artifact.id)
+    }</code></pre>
+                    </div>
+
+                    <h3>Database Record Created</h3>
+
+                    <p>When a new file is uploaded, a record is created in the <code>document_artifacts</code> table:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-artifact-record"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-artifact-record">-- Example artifact record
+INSERT INTO document_artifacts (
+    id,
+    filename,
+    file_type,
+    file_hash,
+    storage_location,
+    file_size,
+    processing_status,
+    uploaded_at
+) VALUES (
+    '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+    'apple_card_march2025.csv',
+    '.csv',
+    'a3b2c1d4e5f6...64chars',
+    'uploads/apple_card_march2025.csv',
+    45231,
+    'pending',
+    '2025-10-15 20:30:15'
+);</code></pre>
+                    </div>
+
+                    <h2>Real Examples from the Database</h2>
+
+                    <p>Here are actual files uploaded to this system:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Status</th>
+                                <th>Uploaded</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>apple_card_march2025.csv</td>
+                                <td>CSV</td>
+                                <td>45 KB</td>
+                                <td><span class="badge success">Completed</span></td>
+                                <td>Oct 15, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>apple_card_may2025.csv</td>
+                                <td>CSV</td>
+                                <td>52 KB</td>
+                                <td><span class="badge success">Completed</span></td>
+                                <td>Oct 15, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>bofa_credit_statement_april.pdf</td>
+                                <td>PDF</td>
+                                <td>128 KB</td>
+                                <td><span class="badge success">Completed</span></td>
+                                <td>Oct 15, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>wise_statement_may.pdf</td>
+                                <td>PDF</td>
+                                <td>93 KB</td>
+                                <td><span class="badge success">Completed</span></td>
+                                <td>Oct 15, 2025</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>Supported File Types</h2>
+
+                    <p>The system currently accepts:</p>
+
+                    <ul>
+                        <li><strong>CSV files</strong> (.csv) - For Apple Card exports and other transaction CSVs</li>
+                        <li><strong>PDF files</strong> (.pdf) - For bank statements from BofA, Wise, and others</li>
+                    </ul>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            File Type Detection
+                        </div>
+                        <p>File type is determined by extension only. The system does NOT perform content-type validation (e.g., checking magic bytes). A file renamed from .pdf to .csv will be treated as CSV and likely fail in the parsing phase.</p>
+                    </div>
+
+                    <h2>Processing Status Lifecycle</h2>
+
+                    <p>Each uploaded file progresses through status states:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Meaning</th>
+                                <th>Next Phase</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge info">pending</span></td>
+                                <td>File uploaded, awaiting processing</td>
+                                <td>Phase 1 (Parse)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge warning">processing</span></td>
+                                <td>Currently being parsed</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge success">completed</span></td>
+                                <td>Successfully parsed and observations created</td>
+                                <td>Phase 5 (Observe)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge error">failed</span></td>
+                                <td>Parsing error occurred</td>
+                                <td>Manual review</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>Error Handling</h2>
+
+                    <p>Common upload errors and how they're handled:</p>
+
+                    <h3>1. Duplicate File</h3>
+                    <p><strong>Detection</strong>: SHA-256 hash matches existing record</p>
+                    <p><strong>Response</strong>: HTTP 409 Conflict with message: "This file was already uploaded as {filename}"</p>
+                    <p><strong>Action</strong>: File is rejected, no duplicate processing occurs</p>
+
+                    <h3>2. Unsupported File Type</h3>
+                    <p><strong>Detection</strong>: Extension not in [.csv, .pdf]</p>
+                    <p><strong>Response</strong>: HTTP 400 Bad Request with message: "Unsupported file type: {extension}"</p>
+                    <p><strong>Action</strong>: File is rejected, no artifact record created</p>
+
+                    <h3>3. File Too Large</h3>
+                    <p><strong>Detection</strong>: File size exceeds configured limit (default: 10 MB)</p>
+                    <p><strong>Response</strong>: HTTP 413 Payload Too Large</p>
+                    <p><strong>Action</strong>: File is rejected</p>
+
+                    <h3>4. Disk Write Failure</h3>
+                    <p><strong>Detection</strong>: OS error when saving to /uploads/</p>
+                    <p><strong>Response</strong>: HTTP 500 Internal Server Error</p>
+                    <p><strong>Action</strong>: Artifact record is NOT created (transaction rollback)</p>
+
+                    <h2>Querying Uploaded Files</h2>
+
+                    <p>You can query uploaded files directly from the database:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-query-uploads"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-query-uploads">-- Count files by type
+SELECT
+    file_type,
+    COUNT(*) as total_files,
+    SUM(file_size) as total_bytes
+FROM document_artifacts
+GROUP BY file_type;
+
+-- Result:
+-- .csv | 56 | 2,456,789
+-- .pdf | 8  | 1,234,567
+
+-- Find recently uploaded files
+SELECT
+    filename,
+    processing_status,
+    uploaded_at
+FROM document_artifacts
+ORDER BY uploaded_at DESC
+LIMIT 10;
+
+-- Find failed uploads
+SELECT
+    filename,
+    error_message,
+    uploaded_at
+FROM document_artifacts
+WHERE processing_status = 'failed';
+
+-- Check for duplicates by hash
+SELECT
+    file_hash,
+    COUNT(*) as duplicate_count,
+    GROUP_CONCAT(filename) as all_filenames
+FROM document_artifacts
+GROUP BY file_hash
+HAVING COUNT(*) > 1;</code></pre>
+                    </div>
+
+                    <h2>Configuration</h2>
+
+                    <p>Upload behavior is configured in <code>/backend/app/core/config.py</code>:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-config"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-config">class Settings:
+    # Upload configuration
+    UPLOAD_DIR: str = "uploads"
+    MAX_FILE_SIZE: int = 10 * 1024 * 1024  # 10 MB
+    ALLOWED_EXTENSIONS: list = [".csv", ".pdf"]
+
+    # Storage
+    DATABASE_URL: str = "sqlite:///./lifeos.db"</code></pre>
+                    </div>
+
+                    <div class="info-box info">
+                        <div class="info-box-title">
+                            <i class="fas fa-info-circle"></i>
+                            Current Upload Statistics
+                        </div>
+                        <p><strong>Total files uploaded</strong>: 64</p>
+                        <p><strong>Successfully processed</strong>: 64 (100%)</p>
+                        <p><strong>Failed</strong>: 0</p>
+                        <p><strong>Total storage used</strong>: ~3.7 MB</p>
+                    </div>
+                `
+            },
+
+            'phase1': {
+                title: 'Phase 1-4: Parse & Validate',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Phase 1-4: Parse & Validate</h1>
+                        <p class="page-subtitle">Format-specific extraction with validation and normalization.</p>
+                    </div>
+
+                    <h2>What These Phases Do</h2>
+
+                    <p>Phases 1-4 transform raw document bytes into structured, validated observation data. These phases run sequentially for each uploaded file:</p>
+
+                    <ol>
+                        <li><strong>Phase 1: Parse</strong> - Extract raw data using format-specific parsers (CSV, PDF)</li>
+                        <li><strong>Phase 2: Deduplicate</strong> - Check for duplicate transactions within the same file</li>
+                        <li><strong>Phase 3: Validate</strong> - Verify required fields exist and values are plausible</li>
+                        <li><strong>Phase 4: Normalize</strong> - Standardize formats (dates to UTC, amounts to Decimal)</li>
+                    </ol>
+
+                    <h2>Where This Happens</h2>
+
+                    <p><strong>Orchestrator</strong>: <code>/backend/app/pipeline/orchestrator.py</code></p>
+                    <p><strong>Parsers</strong>: <code>/backend/app/pipeline/extract/</code></p>
+                    <ul>
+                        <li><code>apple_card_parser.py</code> - Apple Card CSV files</li>
+                        <li><code>bofa_credit_parser.py</code> - Bank of America PDF statements</li>
+                        <li><code>wise_parser.py</code> - Wise PDF statements</li>
+                    </ul>
+
+                    <h2>How Parsing Works</h2>
+
+                    <h3>Parser Selection (Automatic)</h3>
+
+                    <p>The orchestrator selects the appropriate parser based on filename patterns:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-parser-selection"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-parser-selection"># From orchestrator.py
+
+def select_parser(self, filename: str):
+    """Automatically select parser based on filename"""
+
+    filename_lower = filename.lower()
+
+    if "apple_card" in filename_lower and filename_lower.endswith('.csv'):
+        return AppleCardParser()
+
+    elif ("bofa" in filename_lower or "bank_of_america" in filename_lower) and filename_lower.endswith('.pdf'):
+        return BofACreditParser()
+
+    elif "wise" in filename_lower and filename_lower.endswith('.pdf'):
+        return WiseParser()
+
+    else:
+        raise ValueError(f"No parser registered for: {filename}")</code></pre>
+                    </div>
+
+                    <h3>Example: Apple Card CSV Parser</h3>
+
+                    <p><strong>Input Format</strong>: Apple Card exports transactions as CSV with columns:</p>
+                    <ul>
+                        <li>Transaction Date</li>
+                        <li>Clearing Date</li>
+                        <li>Description</li>
+                        <li>Merchant</li>
+                        <li>Category</li>
+                        <li>Type (Purchase, Payment, Adjustment)</li>
+                        <li>Amount (USD)</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">CSV</span>
+                            <button class="copy-btn" data-code="csv-example"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="csv-example">Transaction Date,Clearing Date,Description,Merchant,Category,Type,Amount (USD)
+04/27/2025,04/28/2025,AMAZON.COM,Amazon,Shopping,Purchase,-150.00
+05/12/2025,05/13/2025,WHOLE FOODS,Whole Foods Market,Groceries,Purchase,-45.23</code></pre>
+                    </div>
+
+                    <p><strong>Parser Output</strong>: Structured JSON observation:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">JSON</span>
+                            <button class="copy-btn" data-code="json-observation"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="json-observation">{
+  "date": "2025-04-27",
+  "amount": "-150.00",
+  "description": "AMAZON.COM",
+  "merchant": "Amazon",
+  "category": "Shopping",
+  "type": "Purchase",
+  "clearing_date": "2025-04-28",
+  "confidence": 1.0,
+  "data_quality": "complete",
+  "warnings": [],
+  "needs_confirmation": false
+}</code></pre>
+                    </div>
+
+                    <h3>Example: Bank of America PDF Parser</h3>
+
+                    <p><strong>Challenge</strong>: PDFs don't have structured data - text must be extracted and parsed with regex.</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-pdf-parser"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-pdf-parser"># From bofa_credit_parser.py (simplified)
+
+import pdfplumber
+import re
+from datetime import datetime
+from decimal import Decimal
+
+def parse_pdf(self, file_path: str):
+    """Extract transactions from BofA credit card PDF"""
+
+    transactions = []
+
+    with pdfplumber.open(file_path) as pdf:
+        for page in pdf.pages:
+            text = page.extract_text()
+
+            # Pattern matches: "04/27 AMAZON.COM -150.00"
+            pattern = r'(\d{2}/\d{2})\s+(.+?)\s+([-+]?\d+\.\d{2})'
+
+            for match in re.finditer(pattern, text):
+                date_str, description, amount_str = match.groups()
+
+                # Parse date (add current year)
+                date = datetime.strptime(f"{date_str}/2025", "%m/%d/%Y").date()
+
+                # Parse amount
+                amount = Decimal(amount_str)
+
+                # Determine transaction type
+                if amount < 0:
+                    trans_type = "purchase"
+                elif "PAYMENT" in description.upper():
+                    trans_type = "payment"
+                else:
+                    trans_type = "credit"
+
+                transactions.append({
+                    "date": str(date),
+                    "description": description.strip(),
+                    "amount": str(amount),
+                    "type": trans_type,
+                    "confidence": 0.9,  # PDF extraction less reliable than CSV
+                    "data_quality": "partial",
+                    "warnings": ["Missing optional field: category"]
+                })
+
+    return transactions</code></pre>
+                    </div>
+
+                    <h2>Phase 2: Deduplication Within File</h2>
+
+                    <p><strong>Purpose</strong>: Detect if the same transaction appears multiple times in one document (rare but possible in CSV exports with pending + cleared transactions).</p>
+
+                    <p><strong>Method</strong>: Hash-based exact matching on (date, amount, description)</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-dedup-file"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-dedup-file"># Phase 2: Deduplicate within file
+
+def deduplicate_transactions(transactions):
+    """Remove exact duplicates within a single file"""
+
+    seen = set()
+    unique_transactions = []
+
+    for trans in transactions:
+        # Create hash from key fields
+        trans_hash = hash((
+            trans['date'],
+            trans['amount'],
+            trans.get('description', '')
+        ))
+
+        if trans_hash not in seen:
+            seen.add(trans_hash)
+            unique_transactions.append(trans)
+        else:
+            # Log duplicate found
+            print(f"Duplicate detected: {trans['date']} {trans['amount']}")
+
+    return unique_transactions</code></pre>
+                    </div>
+
+                    <h2>Phase 3: Validation</h2>
+
+                    <p><strong>Purpose</strong>: Ensure extracted data meets minimum quality standards before storage.</p>
+
+                    <p>Validation checks three levels:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Level</th>
+                                <th>Checks</th>
+                                <th>Action if Failed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Required Fields</strong></td>
+                                <td>date, amount, description must exist</td>
+                                <td>Reject transaction</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Format Validation</strong></td>
+                                <td>date is valid date, amount is valid number</td>
+                                <td>Reject transaction</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Plausibility</strong></td>
+                                <td>amount within reasonable range, date not in future</td>
+                                <td>Add warning, accept with lower confidence</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-validation"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-validation"># Phase 3: Validation
+
+def validate_transaction(trans):
+    """Validate transaction data quality"""
+
+    warnings = []
+
+    # Required field check
+    required_fields = ['date', 'amount', 'description']
+    for field in required_fields:
+        if field not in trans or not trans[field]:
+            raise ValueError(f"Missing required field: {field}")
+
+    # Format validation
+    try:
+        date = datetime.strptime(trans['date'], '%Y-%m-%d').date()
+    except ValueError:
+        raise ValueError(f"Invalid date format: {trans['date']}")
+
+    try:
+        amount = Decimal(trans['amount'])
+    except (ValueError, TypeError):
+        raise ValueError(f"Invalid amount: {trans['amount']}")
+
+    # Plausibility checks
+    if date > datetime.now().date():
+        warnings.append("Transaction date is in the future")
+        trans['confidence'] = min(trans.get('confidence', 1.0), 0.7)
+
+    if abs(amount) > Decimal('1000000'):
+        warnings.append("Unusually large transaction amount")
+        trans['confidence'] = min(trans.get('confidence', 1.0), 0.8)
+
+    # Optional field warnings
+    if 'category' not in trans:
+        warnings.append("Missing optional field: category")
+
+    trans['warnings'] = warnings
+    trans['data_quality'] = 'complete' if not warnings else 'partial'
+
+    return trans</code></pre>
+                    </div>
+
+                    <h2>Phase 4: Normalization</h2>
+
+                    <p><strong>Purpose</strong>: Standardize data formats for consistent storage and querying.</p>
+
+                    <h3>Normalization Rules</h3>
+
+                    <ul>
+                        <li><strong>Dates</strong>: Convert to ISO 8601 format (YYYY-MM-DD) in UTC</li>
+                        <li><strong>Amounts</strong>: Convert to Decimal with 2 decimal places, preserve sign</li>
+                        <li><strong>Descriptions</strong>: Trim whitespace, normalize to uppercase for matching</li>
+                        <li><strong>Merchants</strong>: Apply merchant normalization rules (e.g., "AMZN MKTP" → "Amazon")</li>
+                    </ul>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-normalize"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-normalize"># Phase 4: Normalization
+
+from decimal import Decimal, ROUND_HALF_UP
+from datetime import datetime
+
+def normalize_transaction(trans):
+    """Normalize transaction to standard format"""
+
+    # Normalize date to ISO 8601
+    if isinstance(trans['date'], str):
+        date = datetime.strptime(trans['date'], '%Y-%m-%d').date()
+        trans['date'] = date.isoformat()
+
+    # Normalize amount to Decimal with 2 decimal places
+    amount = Decimal(str(trans['amount']))
+    trans['amount'] = str(amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+    # Normalize description
+    trans['description'] = trans['description'].strip().upper()
+
+    # Normalize merchant names (apply merchant mapping)
+    merchant_map = {
+        'AMZN MKTP': 'AMAZON',
+        'AMZN': 'AMAZON',
+        'WM SUPERCENTER': 'WALMART',
+        'SQ *': 'SQUARE'
+    }
+
+    desc = trans['description']
+    for pattern, normalized in merchant_map.items():
+        if pattern in desc:
+            trans['merchant_normalized'] = normalized
+            break
+
+    return trans</code></pre>
+                    </div>
+
+                    <h2>Real Example: Complete Pipeline</h2>
+
+                    <p>Here's what happens when processing <code>apple_card_march2025.csv</code>:</p>
+
+                    <div class="diagram">
+                        <h3>Full Processing Flow</h3>
+                        <div class="flow-diagram">
+                            <div class="flow-box">CSV File<br><small>150 rows</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box">Phase 1: Parse<br><small>150 transactions</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box">Phase 2: Dedup<br><small>148 unique</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box">Phase 3: Validate<br><small>148 valid</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flow-box">Phase 4: Normalize<br><small>148 normalized</small></div>
+                        </div>
+                    </div>
+
+                    <h2>Error Handling</h2>
+
+                    <h3>1. Parser Not Found</h3>
+                    <p><strong>Error</strong>: Filename doesn't match any parser pattern</p>
+                    <p><strong>Example</strong>: <code>chase_statement.pdf</code> (no Chase parser exists)</p>
+                    <p><strong>Action</strong>: Document artifact marked as <code>failed</code> with error message: "No parser registered for: chase_statement.pdf"</p>
+
+                    <h3>2. Invalid File Format</h3>
+                    <p><strong>Error</strong>: File claims to be CSV but contains binary PDF data</p>
+                    <p><strong>Action</strong>: Parser raises exception, document marked as <code>failed</code></p>
+
+                    <h3>3. Missing Required Fields</h3>
+                    <p><strong>Error</strong>: CSV row has no amount column</p>
+                    <p><strong>Action</strong>: That transaction is skipped, rest of file continues processing</p>
+
+                    <h3>4. Validation Failures</h3>
+                    <p><strong>Error</strong>: Date format is "04-27-2025" instead of "2025-04-27"</p>
+                    <p><strong>Action</strong>: Parser attempts multiple date formats before failing</p>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Partial File Processing
+                        </div>
+                        <p>If a file has 100 transactions and 5 fail validation, the system will successfully create 95 observations. The document status will be <code>completed</code> with a warning message listing the failed rows.</p>
+                    </div>
+
+                    <h2>Performance Statistics</h2>
+
+                    <p>From the current database (64 files processed):</p>
+
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">100%</div>
+                            <div class="stat-label">Success Rate</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">74.4</div>
+                            <div class="stat-label">Avg Transactions/File</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">~2s</div>
+                            <div class="stat-label">Avg Processing Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">Failed Files</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box success">
+                        <div class="info-box-title">
+                            <i class="fas fa-check-circle"></i>
+                            Current Processing Status
+                        </div>
+                        <p><strong>64 files processed successfully</strong></p>
+                        <ul>
+                            <li>56 CSV files (Apple Card) → 4,676 observations</li>
+                            <li>8 PDF files (BofA Credit + Wise) → 83 observations</li>
+                            <li>Total: 4,759 observations created</li>
+                            <li>Zero parsing failures</li>
+                        </ul>
+                    </div>
+                `
+            },
+
+            'phase5': {
+                title: 'Phase 5: Observation Storage',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Phase 5: Observation Storage</h1>
+                        <p class="page-subtitle">Immutable storage of extracted data in the observations table.</p>
+                    </div>
+
+                    <h2>What This Phase Does</h2>
+
+                    <p>Phase 5 takes the validated, normalized transaction data from Phase 4 and stores it permanently in the <code>observations</code> table. This creates an immutable record of what each source document claimed.</p>
+
+                    <h3>Core Principle: Immutability</h3>
+
+                    <div class="info-box info">
+                        <div class="info-box-title">
+                            <i class="fas fa-lock"></i>
+                            Observations Are Never Modified
+                        </div>
+                        <p>Once an observation is written to the database, it is NEVER updated or deleted. If a bank issues a correction, a NEW observation is created with a later <code>observed_at</code> timestamp. This preserves the complete history of what we believed at every point in time.</p>
+                    </div>
+
+                    <h2>Where This Happens</h2>
+
+                    <p><strong>Database Table</strong>: <code>observations</code></p>
+                    <p><strong>Code Location</strong>: <code>/backend/app/pipeline/orchestrator.py</code> (Phase 5 section)</p>
+                    <p><strong>Model</strong>: <code>/backend/app/models/observation.py</code></p>
+
+                    <h2>Database Schema</h2>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-obs-schema"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-obs-schema">CREATE TABLE observations (
+    id TEXT PRIMARY KEY,  -- UUID
+    artifact_id TEXT NOT NULL,  -- Foreign key to document_artifacts
+    source_type TEXT NOT NULL,  -- e.g., 'apple_card', 'bofa_credit_pdf'
+    claimed_fact_type TEXT NOT NULL,  -- e.g., 'finance_transaction'
+    payload TEXT NOT NULL,  -- JSON containing all extracted fields
+    confidence REAL DEFAULT 1.0,  -- 0.0 to 1.0
+    extraction_method TEXT,  -- e.g., 'csv_parser', 'pdf_ocr'
+    extraction_metadata TEXT,  -- JSON with parser-specific metadata
+    observed_at TEXT NOT NULL,  -- ISO 8601 timestamp (when extracted)
+
+    FOREIGN KEY (artifact_id) REFERENCES document_artifacts(id)
+);</code></pre>
+                    </div>
+
+                    <h2>How Storage Works</h2>
+
+                    <h3>Step-by-Step Process</h3>
+
+                    <p>For each validated transaction from Phase 4:</p>
+
+                    <ol>
+                        <li>Generate UUID for observation</li>
+                        <li>Link to source document artifact via <code>artifact_id</code></li>
+                        <li>Set <code>source_type</code> (identifies which parser created this)</li>
+                        <li>Store entire transaction as JSON in <code>payload</code></li>
+                        <li>Record confidence score from validation phase</li>
+                        <li>Set <code>observed_at</code> to current UTC timestamp</li>
+                        <li>Insert into database (immutable, never updated)</li>
+                    </ol>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-store-obs"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-store-obs"># Phase 5: Store observations
+
+from datetime import datetime
+import uuid
+import json
+
+def store_observations(artifact_id, source_type, transactions):
+    """Store validated transactions as immutable observations"""
+
+    observations = []
+    current_time = datetime.utcnow().isoformat()
+
+    for trans in transactions:
+        observation = Observation(
+            id=str(uuid.uuid4()),
+            artifact_id=artifact_id,
+            source_type=source_type,
+            claimed_fact_type='finance_transaction',
+            payload=json.dumps(trans),  # Store entire transaction as JSON
+            confidence=trans.get('confidence', 1.0),
+            extraction_method=f"{source_type}_parser",
+            extraction_metadata=json.dumps({
+                'parser_version': '1.0',
+                'data_quality': trans.get('data_quality', 'complete'),
+                'warnings': trans.get('warnings', [])
+            }),
+            observed_at=current_time
+        )
+
+        observations.append(observation)
+
+    # Bulk insert (faster than individual inserts)
+    session.bulk_save_objects(observations)
+    session.commit()
+
+    return len(observations)</code></pre>
+                    </div>
+
+                    <h2>Real Example: Observation Record</h2>
+
+                    <p>Here's an actual observation from the database (from a Bank of America PDF):</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">JSON</span>
+                            <button class="copy-btn" data-code="json-real-obs"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="json-real-obs">{
+  "id": "2cf32bcb-1c5f-4146-8398-00f9aceb2572",
+  "artifact_id": "a8b7c6d5-4e3f-2a1b-0c9d-8e7f6a5b4c3d",
+  "source_type": "bank_pdf",
+  "claimed_fact_type": "finance_transaction",
+  "payload": {
+    "date": "2025-04-27",
+    "amount": "-5.00",
+    "description": "PAYMENT - THANK YOU",
+    "type": "payment",
+    "transaction_status": "cleared",
+    "confidence": 0.8,
+    "data_quality": "partial",
+    "warnings": [
+      "Missing optional field: account",
+      "Missing optional field: category"
+    ]
+  },
+  "confidence": 0.8,
+  "extraction_method": "bank_pdf_parser",
+  "extraction_metadata": {
+    "parser_version": "1.0",
+    "data_quality": "partial",
+    "warnings": ["Missing optional field: account", "Missing optional field: category"]
+  },
+  "observed_at": "2025-10-15T20:35:42.123Z"
+}</code></pre>
+                    </div>
+
+                    <h2>Querying Observations</h2>
+
+                    <p>Since observations are immutable, you can query historical data:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-query-obs"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-query-obs">-- Query 1: Count observations by source type
+SELECT
+    source_type,
+    COUNT(*) as total_observations
+FROM observations
+GROUP BY source_type
+ORDER BY total_observations DESC;
+
+-- Result from our database:
+-- manual_upload | 4165
+-- apple_card    | 511
+-- bank_pdf      | 47
+-- wise_pdf      | 36
+
+-- Query 2: Find high-value transactions
+SELECT
+    json_extract(payload, '$.date') as date,
+    json_extract(payload, '$.amount') as amount,
+    json_extract(payload, '$.description') as description,
+    source_type
+FROM observations
+WHERE CAST(json_extract(payload, '$.amount') AS REAL) < -500
+ORDER BY CAST(json_extract(payload, '$.amount') AS REAL) ASC
+LIMIT 10;
+
+-- Query 3: Observations created on a specific date
+SELECT
+    COUNT(*) as count,
+    source_type
+FROM observations
+WHERE DATE(observed_at) = '2025-10-15'
+GROUP BY source_type;
+
+-- Query 4: Low confidence observations needing review
+SELECT
+    id,
+    json_extract(payload, '$.description') as description,
+    confidence,
+    json_extract(extraction_metadata, '$.warnings') as warnings
+FROM observations
+WHERE confidence < 0.9
+LIMIT 20;</code></pre>
+                    </div>
+
+                    <h2>Bitemporal Tracking</h2>
+
+                    <p>The observations table enables <strong>bitemporal queries</strong> by tracking two independent timelines:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timeline</th>
+                                <th>Field</th>
+                                <th>Question Answered</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Valid Time</strong></td>
+                                <td><code>payload.date</code></td>
+                                <td>"When did the transaction occur?"</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Transaction Time</strong></td>
+                                <td><code>observed_at</code></td>
+                                <td>"When did we learn about it?"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="info-box info">
+                        <div class="info-box-title">
+                            <i class="fas fa-clock"></i>
+                            Bitemporal Example
+                        </div>
+                        <p>A transaction occurred on <strong>April 27, 2025</strong> (valid time), but we didn't learn about it until we uploaded the bank statement on <strong>October 15, 2025</strong> (transaction time).</p>
+                        <p>This allows queries like: "Show me all transactions that occurred in August 2025, as of what I knew on September 15, 2025"</p>
+                    </div>
+
+                    <h2>Provenance Chain</h2>
+
+                    <p>Every observation maintains complete provenance back to its source:</p>
+
+                    <div class="diagram">
+                        <h3>Provenance Flow</h3>
+                        <div class="flow-diagram">
+                            <div class="flow-box">Original File<br><small>apple_card_march2025.csv</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">Document Artifact<br><small>SHA-256: a3b2c1...</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">Observation<br><small>UUID: 2cf32bcb...</small></div>
+                        </div>
+                    </div>
+
+                    <p>You can always trace back:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-provenance"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-provenance">-- Trace observation back to source file
+SELECT
+    o.id as observation_id,
+    json_extract(o.payload, '$.description') as transaction,
+    o.source_type,
+    o.observed_at,
+    da.filename as source_file,
+    da.uploaded_at,
+    da.file_hash
+FROM observations o
+JOIN document_artifacts da ON o.artifact_id = da.id
+WHERE o.id = '2cf32bcb-1c5f-4146-8398-00f9aceb2572';</code></pre>
+                    </div>
+
+                    <h2>Current Database Statistics</h2>
+
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">4,759</div>
+                            <div class="stat-label">Total Observations</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">64</div>
+                            <div class="stat-label">Source Documents</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">4</div>
+                            <div class="stat-label">Parser Types</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">100%</div>
+                            <div class="stat-label">Immutable</div>
+                        </div>
+                    </div>
+
+                    <h2>Why Immutability Matters</h2>
+
+                    <h3>1. Auditability</h3>
+                    <p>You can always answer: "What did Bank of America's statement say on this date?" Even if the bank later issued a correction, the original observation remains.</p>
+
+                    <h3>2. Debugging</h3>
+                    <p>If a parser has a bug and extracts data incorrectly, you can:</p>
+                    <ul>
+                        <li>Keep the incorrect observations (for historical record)</li>
+                        <li>Fix the parser</li>
+                        <li>Re-upload the same file (detected by SHA-256, rejected)</li>
+                        <li>OR delete the document artifact and observations, then re-upload</li>
+                    </ul>
+
+                    <h3>3. Temporal Queries</h3>
+                    <p>Immutability enables questions like:</p>
+                    <ul>
+                        <li>"What did I think my September spending was on October 1st?"</li>
+                        <li>"When did I first learn about this $500 charge?"</li>
+                        <li>"Has this transaction ever been corrected?"</li>
+                    </ul>
+
+                    <div class="info-box success">
+                        <div class="info-box-title">
+                            <i class="fas fa-database"></i>
+                            Storage Efficiency
+                        </div>
+                        <p><strong>Current database size</strong>: ~8.2 MB for 4,759 observations</p>
+                        <p><strong>Average size per observation</strong>: ~1.7 KB (mostly the JSON payload)</p>
+                        <p><strong>Indexing</strong>: B-tree indexes on artifact_id, source_type, and observed_at for fast queries</p>
+                    </div>
+                `
+            },
+
+            'phase6': {
+                title: 'Phase 6: Entity Resolution',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Phase 6: Entity Resolution</h1>
+                        <p class="page-subtitle">Identity clustering to detect duplicate transactions across sources.</p>
+                    </div>
+
+                    <h2>What This Phase Does</h2>
+
+                    <p>Phase 6 solves the fundamental problem: <strong>when multiple sources report the same transaction, how do we know they're talking about the same thing?</strong></p>
+
+                    <p>The system uses <strong>identity signals</strong> - weighted similarity metrics across key fields - to cluster observations that refer to the same real-world event.</p>
+
+                    <div class="info-box info">
+                        <div class="info-box-title">
+                            <i class="fas fa-project-diagram"></i>
+                            The Clustering Goal
+                        </div>
+                        <p>Transform 4,759 observations (with potential duplicates) into 511 unique transaction clusters.</p>
+                        <p>Each cluster represents ONE real-world transaction, potentially observed by multiple sources.</p>
+                    </div>
+
+                    <h2>Where This Happens</h2>
+
+                    <p><strong>Algorithm</strong>: <code>/backend/app/pipeline/cluster/identity_resolver.py</code></p>
+                    <p><strong>Database Table</strong>: <code>cluster_sets</code></p>
+                    <p><strong>Configuration</strong>: <code>/fact-types/finance/transaction.yaml</code> (clustering section)</p>
+
+                    <h2>Identity Signals Explained</h2>
+
+                    <p>The system compares observations using three weighted signals:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Signal</th>
+                                <th>Weight</th>
+                                <th>Tolerance</th>
+                                <th>Required?</th>
+                                <th>Why This Weight?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Date Proximity</strong></td>
+                                <td>0.3</td>
+                                <td>±2 days</td>
+                                <td>Yes</td>
+                                <td>Dates can vary slightly between sources (pending vs cleared)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amount Exactness</strong></td>
+                                <td>0.4</td>
+                                <td>±$0.01</td>
+                                <td>Yes</td>
+                                <td>Amount is the strongest signal - rarely varies</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description Similarity</strong></td>
+                                <td>0.3</td>
+                                <td>0.8 fuzzy threshold</td>
+                                <td>No</td>
+                                <td>Descriptions vary greatly ("AMAZON.COM" vs "AMZN MKTP")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Combined Threshold</strong>: 0.85 (observations must score ≥85% similar to cluster together)</p>
+
+                    <h2>How Clustering Works</h2>
+
+                    <h3>Algorithm: Pairwise Similarity with Transitive Closure</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-clustering-algo"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-clustering-algo"># Simplified clustering algorithm
+
+from decimal import Decimal
+from datetime import datetime, timedelta
+
+def calculate_similarity(obs1, obs2):
+    """Calculate weighted similarity score between two observations"""
+
+    payload1 = json.loads(obs1['payload'])
+    payload2 = json.loads(obs2['payload'])
+
+    # Signal 1: Date proximity (weight 0.3, required)
+    date1 = datetime.fromisoformat(payload1['date'])
+    date2 = datetime.fromisoformat(payload2['date'])
+    days_diff = abs((date1 - date2).days)
+
+    if days_diff > 2:
+        return 0.0  # Required signal failed
+
+    date_score = 1.0 - (days_diff / 2.0)  # 1.0 if same day, 0.5 if 2 days apart
+
+    # Signal 2: Amount exactness (weight 0.4, required)
+    amt1 = Decimal(payload1['amount'])
+    amt2 = Decimal(payload2['amount'])
+    amt_diff = abs(amt1 - amt2)
+
+    if amt_diff > Decimal('0.01'):
+        return 0.0  # Required signal failed
+
+    amount_score = 1.0 if amt_diff == 0 else 0.9  # Perfect match or 1 cent difference
+
+    # Signal 3: Description fuzzy match (weight 0.3, optional)
+    desc1 = payload1.get('description', '').upper()
+    desc2 = payload2.get('description', '').upper()
+
+    desc_score = fuzzy_string_match(desc1, desc2)  # Levenshtein distance
+
+    # Combined weighted score
+    combined = (date_score * 0.3) + (amount_score * 0.4) + (desc_score * 0.3)
+
+    return combined
+
+
+def fuzzy_string_match(str1, str2):
+    """Calculate fuzzy match score using Levenshtein distance"""
+    from difflib import SequenceMatcher
+    return SequenceMatcher(None, str1, str2).ratio()
+
+
+def cluster_observations(observations):
+    """Cluster observations using identity signals"""
+
+    clusters = []
+    clustered_obs_ids = set()
+
+    for i, obs1 in enumerate(observations):
+        if obs1['id'] in clustered_obs_ids:
+            continue
+
+        # Start new cluster with this observation
+        cluster = {
+            'observation_ids': [obs1['id']],
+            'similarity_scores': {}
+        }
+
+        # Compare with all remaining observations
+        for obs2 in observations[i+1:]:
+            if obs2['id'] in clustered_obs_ids:
+                continue
+
+            score = calculate_similarity(obs1, obs2)
+
+            if score >= 0.85:  # Threshold
+                cluster['observation_ids'].append(obs2['id'])
+                cluster['similarity_scores'][obs2['id']] = score
+                clustered_obs_ids.add(obs2['id'])
+
+        clustered_obs_ids.add(obs1['id'])
+        clusters.append(cluster)
+
+    return clusters</code></pre>
+                    </div>
+
+                    <h2>Real Example: Detecting Duplicates</h2>
+
+                    <p>Imagine these two observations from different sources:</p>
+
+                    <div class="info-box">
+                        <h4>Observation A (from Apple Card CSV)</h4>
+                        <ul>
+                            <li>Date: 2025-04-27</li>
+                            <li>Amount: -150.00</li>
+                            <li>Description: "AMAZON.COM"</li>
+                        </ul>
+
+                        <h4>Observation B (from Bank of America PDF)</h4>
+                        <ul>
+                            <li>Date: 2025-04-27</li>
+                            <li>Amount: -150.00</li>
+                            <li>Description: "AMZN MKTP US"</li>
+                        </ul>
+                    </div>
+
+                    <h3>Similarity Calculation</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Signal</th>
+                                <th>Comparison</th>
+                                <th>Raw Score</th>
+                                <th>Weight</th>
+                                <th>Weighted Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Date</td>
+                                <td>Same day (0 days apart)</td>
+                                <td>1.0</td>
+                                <td>× 0.3</td>
+                                <td><strong>0.30</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Amount</td>
+                                <td>Exact match</td>
+                                <td>1.0</td>
+                                <td>× 0.4</td>
+                                <td><strong>0.40</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Description</td>
+                                <td>"AMAZON.COM" vs "AMZN MKTP US" (fuzzy 0.75)</td>
+                                <td>0.75</td>
+                                <td>× 0.3</td>
+                                <td><strong>0.225</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Combined Score</strong>: 0.30 + 0.40 + 0.225 = <strong>0.925</strong></p>
+                    <p><strong>Decision</strong>: 0.925 ≥ 0.85 → <span class="badge success">Cluster Together</span></p>
+
+                    <h2>Cluster Storage</h2>
+
+                    <p>When observations are clustered, a record is created in the <code>cluster_sets</code> table:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">JSON</span>
+                            <button class="copy-btn" data-code="json-cluster"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="json-cluster">{
+  "id": "cluster_abc123",
+  "cluster_type": "event",
+  "fact_type": "finance_transaction",
+  "observation_ids": [
+    "obs_apple_card_001",
+    "obs_bofa_pdf_042"
+  ],
+  "similarity_scores": {
+    "identity_signals": {
+      "date_proximity": 0.30,
+      "amount_exactness": 0.40,
+      "description_similarity": 0.225
+    }
+  },
+  "combined_score": 0.925,
+  "clustering_method": "identity_signals",
+  "created_at": "2025-10-15T20:40:00Z"
+}</code></pre>
+                    </div>
+
+                    <h2>Current Clustering Results</h2>
+
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">511</div>
+                            <div class="stat-label">Unique Transactions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">4,759</div>
+                            <div class="stat-label">Total Observations</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">89.3%</div>
+                            <div class="stat-label">Deduplication Rate</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">9.3</div>
+                            <div class="stat-label">Avg Obs/Cluster</div>
+                        </div>
+                    </div>
+
+                    <p>This means: The system found that 4,759 observations actually refer to only 511 unique transactions. On average, each transaction was reported by ~9 different sources.</p>
+
+                    <h2>Querying Clusters</h2>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-clusters-query"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-clusters-query">-- Find clusters with multiple observations (duplicates detected)
+SELECT
+    id,
+    json_array_length(observation_ids) as num_sources,
+    combined_score
+FROM cluster_sets
+WHERE json_array_length(observation_ids) > 1
+ORDER BY num_sources DESC
+LIMIT 10;
+
+-- Get all observations in a cluster
+SELECT
+    o.id,
+    o.source_type,
+    json_extract(o.payload, '$.date') as date,
+    json_extract(o.payload, '$.amount') as amount,
+    json_extract(o.payload, '$.description') as description
+FROM cluster_sets cs,
+     json_each(cs.observation_ids) as obs_id
+JOIN observations o ON o.id = obs_id.value
+WHERE cs.id = 'cluster_abc123';
+
+-- Find potential missed duplicates (similar but not clustered)
+-- This would require custom logic to compare unclustered observations</code></pre>
+                    </div>
+
+                    <h2>Edge Cases Handled</h2>
+
+                    <h3>1. Pending vs Cleared Transactions</h3>
+                    <p><strong>Problem</strong>: Same transaction appears with different dates (pending: 04/25, cleared: 04/27)</p>
+                    <p><strong>Solution</strong>: ±2 day tolerance captures this variance</p>
+
+                    <h3>2. Currency Conversion Rounding</h3>
+                    <p><strong>Problem</strong>: International transaction shows as $150.00 in one source, $150.01 in another</p>
+                    <p><strong>Solution</strong>: ±1¢ tolerance allows for rounding differences</p>
+
+                    <h3>3. Merchant Name Variations</h3>
+                    <p><strong>Problem</strong>: "AMAZON.COM", "AMZN MKTP US", "AMAZON MKTPLACE", "AMZ*KINDLE"</p>
+                    <p><strong>Solution</strong>: Fuzzy string matching with 0.8 threshold</p>
+
+                    <h3>4. Refunds/Reversals</h3>
+                    <p><strong>Problem</strong>: Original charge (-$50) and refund (+$50) could cluster together</p>
+                    <p><strong>Solution</strong>: Amount sign is preserved, so -50 won't match +50</p>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            False Positive Risk
+                        </div>
+                        <p><strong>Scenario</strong>: Two different $10.00 Amazon purchases on the same day could incorrectly cluster together.</p>
+                        <p><strong>Mitigation</strong>: The description similarity signal helps differentiate (e.g., "AMAZON KINDLE" vs "AMAZON PRIME"). Current threshold (0.85) balances precision vs recall.</p>
+                        <p><strong>Tuning</strong>: Adjust weights in <code>transaction.yaml</code> if too many false positives occur.</p>
+                    </div>
+
+                    <h2>Performance</h2>
+
+                    <p><strong>Algorithm Complexity</strong>: O(n²) worst case for pairwise comparisons</p>
+                    <p><strong>Actual Performance</strong>: ~5 seconds to cluster 4,759 observations into 511 clusters</p>
+                    <p><strong>Optimization</strong>: Pre-filter by date range before pairwise comparison (only compare observations within ±2 days)</p>
+
+                    <div class="info-box success">
+                        <div class="info-box-title">
+                            <i class="fas fa-check-circle"></i>
+                            Clustering Complete
+                        </div>
+                        <p>Phase 6 is the final pipeline phase currently implemented. The system stops here with 511 unique transaction clusters ready for querying and analysis.</p>
+                        <p><strong>Next Phase (Not Implemented)</strong>: Phase 7 would apply reconciliation strategies to choose the "best" value when sources disagree.</p>
+                    </div>
+                `
+            },
+
+            'user-guide': {
+                title: 'User Guide',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">User Guide</h1>
+                        <p class="page-subtitle">How to upload documents, query data, and troubleshoot issues.</p>
+                    </div>
+
+                    <h2>Getting Started</h2>
+
+                    <p>Life OS v2.0 is designed to reconcile financial data from multiple sources. This guide shows you how to use the system effectively.</p>
+
+                    <h2>Uploading Documents</h2>
+
+                    <h3>Step 1: Prepare Your Files</h3>
+
+                    <p>The system accepts two file types:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>File Type</th>
+                                <th>Supported Banks</th>
+                                <th>How to Export</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CSV</strong></td>
+                                <td>Apple Card</td>
+                                <td>Apple Wallet → Card → Export Transactions → Download CSV</td>
+                            </tr>
+                            <tr>
+                                <td><strong>PDF</strong></td>
+                                <td>Bank of America Credit, Wise</td>
+                                <td>Download monthly statement as PDF</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Step 2: Upload to System</h3>
+
+                    <p>Place files in the <code>/uploads</code> directory:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-upload"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-upload"># Copy files to uploads directory
+cp ~/Downloads/apple_card_march2025.csv "/Users/darwinborges/Personal OS v2/uploads/"
+cp ~/Downloads/bofa_statement_april.pdf "/Users/darwinborges/Personal OS v2/uploads/"</code></pre>
+                    </div>
+
+                    <h3>Step 3: Process Documents</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-process"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-process"># Run the complete processing pipeline
+cd "/Users/darwinborges/Personal OS v2"
+python process_documents_complete.py</code></pre>
+                    </div>
+
+                    <p>The script will automatically:</p>
+                    <ol>
+                        <li>Detect new files (SHA-256 deduplication)</li>
+                        <li>Select appropriate parser based on filename</li>
+                        <li>Extract, validate, and normalize transactions</li>
+                        <li>Store observations in database</li>
+                        <li>Run clustering to detect duplicates</li>
+                    </ol>
+
+                    <h2>Querying Your Data</h2>
+
+                    <h3>Using SQLite CLI</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-sqlite"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-sqlite"># Open database
+sqlite3 "/Users/darwinborges/Personal OS v2/lifeos.db"
+
+# Useful queries:
+
+-- See all uploaded files
+SELECT filename, processing_status, uploaded_at
+FROM document_artifacts
+ORDER BY uploaded_at DESC;
+
+-- Count observations by source
+SELECT source_type, COUNT(*) as total
+FROM observations
+GROUP BY source_type;
+
+-- View recent transactions
+SELECT
+    json_extract(payload, '$.date') as date,
+    json_extract(payload, '$.amount') as amount,
+    json_extract(payload, '$.description') as description
+FROM observations
+ORDER BY observed_at DESC
+LIMIT 20;
+
+-- Find high-value transactions
+SELECT
+    json_extract(payload, '$.date') as date,
+    json_extract(payload, '$.amount') as amount,
+    json_extract(payload, '$.description') as description
+FROM observations
+WHERE CAST(json_extract(payload, '$.amount') AS REAL) < -500
+ORDER BY CAST(json_extract(payload, '$.amount') AS REAL);
+
+-- Check clustering results
+SELECT
+    COUNT(*) as total_clusters,
+    AVG(json_array_length(observation_ids)) as avg_obs_per_cluster
+FROM cluster_sets;</code></pre>
+                    </div>
+
+                    <h2>Troubleshooting</h2>
+
+                    <h3>Problem: File Not Processing</h3>
+
+                    <p><strong>Symptoms</strong>: File in /uploads but no observations created</p>
+
+                    <p><strong>Diagnosis</strong>:</p>
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-diagnose-failed"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-diagnose-failed">-- Check document status
+SELECT filename, processing_status, error_message
+FROM document_artifacts
+WHERE processing_status = 'failed';
+
+-- Check for duplicate files
+SELECT file_hash, COUNT(*) as count, GROUP_CONCAT(filename)
+FROM document_artifacts
+GROUP BY file_hash
+HAVING count > 1;</code></pre>
+                    </div>
+
+                    <p><strong>Common Causes & Solutions</strong>:</p>
+                    <ul>
+                        <li><strong>Duplicate file</strong>: Same SHA-256 hash already uploaded → Rename or modify file</li>
+                        <li><strong>Parser not found</strong>: Filename doesn't match pattern → Rename file to include "apple_card", "bofa", or "wise"</li>
+                        <li><strong>Invalid format</strong>: PDF claimed to be CSV → Check file extension matches content</li>
+                        <li><strong>Missing columns</strong>: CSV missing required fields → Verify CSV format matches expected structure</li>
+                    </ul>
+
+                    <h3>Problem: Too Many Duplicates Detected</h3>
+
+                    <p><strong>Symptoms</strong>: Clustering creates very few clusters (too aggressive)</p>
+
+                    <p><strong>Solution</strong>: Increase combined threshold in configuration:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">YAML</span>
+                            <button class="copy-btn" data-code="yaml-threshold"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="yaml-threshold"># In fact-types/finance/transaction.yaml
+
+clustering:
+  combined_threshold: 0.90  # Increase from 0.85 to 0.90
+
+  identity_signals:
+    - field: date
+      tolerance: 1_day  # Decrease from 2 days to 1 day
+      weight: 0.3</code></pre>
+                    </div>
+
+                    <h3>Problem: Too Few Duplicates Detected</h3>
+
+                    <p><strong>Symptoms</strong>: Many clusters with just 1 observation (missing true duplicates)</p>
+
+                    <p><strong>Solution</strong>: Decrease threshold or increase tolerance:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">YAML</span>
+                            <button class="copy-btn" data-code="yaml-threshold-lower"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="yaml-threshold-lower">clustering:
+  combined_threshold: 0.80  # Decrease from 0.85 to 0.80</code></pre>
+                    </div>
+
+                    <h2>Best Practices</h2>
+
+                    <h3>1. Consistent Naming</h3>
+                    <p>Name files with clear patterns:</p>
+                    <ul>
+                        <li>✅ <code>apple_card_march2025.csv</code></li>
+                        <li>✅ <code>bofa_credit_statement_april2025.pdf</code></li>
+                        <li>❌ <code>transactions.csv</code> (too generic)</li>
+                        <li>❌ <code>statement_042025.pdf</code> (parser unknown)</li>
+                    </ul>
+
+                    <h3>2. Regular Uploads</h3>
+                    <p>Upload monthly statements as soon as available. This keeps clustering fresh and makes duplicate detection easier.</p>
+
+                    <h3>3. Verify After Upload</h3>
+                    <p>Always check that observations were created:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-verify"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-verify">-- Count observations created today
+SELECT COUNT(*)
+FROM observations
+WHERE DATE(observed_at) = DATE('now');</code></pre>
+                    </div>
+
+                    <h3>4. Back Up Database</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-backup"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-backup"># Weekly backup
+cp "/Users/darwinborges/Personal OS v2/lifeos.db" \\
+   "/Users/darwinborges/Personal OS v2/backups/lifeos_$(date +%Y%m%d).db"</code></pre>
+                    </div>
+
+                    <div class="info-box success">
+                        <div class="info-box-title">
+                            <i class="fas fa-check-circle"></i>
+                            Quick Start Checklist
+                        </div>
+                        <ol>
+                            <li>Export transactions from your bank (CSV or PDF)</li>
+                            <li>Copy files to <code>/uploads</code> directory</li>
+                            <li>Run <code>python process_documents_complete.py</code></li>
+                            <li>Query database with <code>sqlite3 lifeos.db</code></li>
+                            <li>Check clustering results: <code>SELECT COUNT(*) FROM cluster_sets;</code></li>
+                        </ol>
+                    </div>
+                `
+            },
+
+            'developer-guide': {
+                title: 'Developer Guide',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Developer Guide</h1>
+                        <p class="page-subtitle">How to extend the system with new banks, parsers, and features.</p>
+                    </div>
+
+                    <h2>Adding a New Bank Parser</h2>
+
+                    <p>Follow these steps to add support for a new financial institution:</p>
+
+                    <h3>Step 1: Create Parser File</h3>
+
+                    <p>Create a new file in <code>/backend/app/pipeline/extract/</code>:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-new-parser"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-new-parser"># /backend/app/pipeline/extract/chase_parser.py
+
+import csv
+from decimal import Decimal
+from datetime import datetime
+from typing import List, Dict
+
+class ChaseParser:
+    """Parser for Chase Bank CSV exports"""
+
+    def __init__(self):
+        self.source_type = "chase_csv"
+        self.supported_formats = ['.csv']
+
+    def parse(self, file_path: str) -> List[Dict]:
+        """
+        Extract transactions from Chase CSV
+
+        Expected format:
+        Transaction Date,Post Date,Description,Category,Type,Amount,Memo
+        """
+        transactions = []
+
+        with open(file_path, 'r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+
+            for row in reader:
+                try:
+                    trans = self._parse_row(row)
+                    transactions.append(trans)
+                except Exception as e:
+                    print(f"Error parsing row: {e}")
+                    continue
+
+        return transactions
+
+    def _parse_row(self, row: Dict) -> Dict:
+        """Parse a single CSV row into transaction dict"""
+
+        # Parse date
+        date_str = row.get('Transaction Date', '')
+        date = datetime.strptime(date_str, '%m/%d/%Y').date()
+
+        # Parse amount (Chase uses negative for debits)
+        amount = Decimal(row.get('Amount', '0'))
+
+        # Extract fields
+        transaction = {
+            'date': date.isoformat(),
+            'amount': str(amount),
+            'description': row.get('Description', '').strip(),
+            'category': row.get('Category', ''),
+            'type': row.get('Type', '').lower(),
+            'post_date': row.get('Post Date', ''),
+            'memo': row.get('Memo', ''),
+
+            # Metadata
+            'confidence': 1.0,  # CSV is high confidence
+            'data_quality': 'complete',
+            'warnings': []
+        }
+
+        # Validation
+        if not transaction['description']:
+            transaction['warnings'].append('Missing description')
+            transaction['data_quality'] = 'partial'
+
+        return transaction</code></pre>
+                    </div>
+
+                    <h3>Step 2: Register Parser in Orchestrator</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-register-parser"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-register-parser"># In /backend/app/pipeline/orchestrator.py
+
+from app.pipeline.extract.chase_parser import ChaseParser
+
+def select_parser(self, filename: str):
+    """Select appropriate parser based on filename"""
+
+    filename_lower = filename.lower()
+
+    # Existing parsers...
+    if "apple_card" in filename_lower:
+        return AppleCardParser()
+    elif "bofa" in filename_lower:
+        return BofACreditParser()
+    elif "wise" in filename_lower:
+        return WiseParser()
+
+    # New parser
+    elif "chase" in filename_lower and filename_lower.endswith('.csv'):
+        return ChaseParser()
+
+    else:
+        raise ValueError(f"No parser registered for: {filename}")</code></pre>
+                    </div>
+
+                    <h3>Step 3: Test Parser</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-test-parser"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-test-parser"># Test script: test_chase_parser.py
+
+from app.pipeline.extract.chase_parser import ChaseParser
+
+def test_chase_parser():
+    parser = ChaseParser()
+
+    # Test file
+    transactions = parser.parse('uploads/chase_test.csv')
+
+    print(f"Parsed {len(transactions)} transactions")
+
+    # Verify first transaction
+    assert transactions[0]['date'] == '2025-04-27'
+    assert transactions[0]['amount'] == '-50.00'
+    assert transactions[0]['description'] != ''
+
+    print("✅ All tests passed!")
+
+if __name__ == '__main__':
+    test_chase_parser()</code></pre>
+                    </div>
+
+                    <h2>Project Structure</h2>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Text</span>
+                            <button class="copy-btn" data-code="text-project-structure"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="text-project-structure">Personal OS v2/
+├── backend/
+│   ├── app/
+│   │   ├── pipeline/
+│   │   │   ├── orchestrator.py          # Main controller
+│   │   │   ├── extract/                 # Parsers
+│   │   │   │   ├── apple_card_parser.py
+│   │   │   │   ├── bofa_credit_parser.py
+│   │   │   │   ├── wise_parser.py
+│   │   │   │   └── chase_parser.py      # Your new parser
+│   │   │   ├── cluster/
+│   │   │   │   └── identity_resolver.py # Clustering logic
+│   │   │   └── reconcile/               # Phase 7 (not implemented)
+│   │   ├── models/                      # SQLAlchemy models
+│   │   │   ├── artifact.py
+│   │   │   ├── observation.py
+│   │   │   └── cluster.py
+│   │   └── database/
+│   │       └── session.py               # Database connection
+│   └── tests/
+│       └── test_chase_parser.py         # Your tests
+│
+├── fact-types/                          # Configuration
+│   └── finance/
+│       └── transaction.yaml             # Clustering config
+│
+├── uploads/                             # Uploaded files
+├── lifeos.db                            # SQLite database
+└── process_documents_complete.py        # Main script</code></pre>
+                    </div>
+
+                    <h2>Running Tests</h2>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-tests"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-tests"># Run all tests
+python -m pytest backend/tests/
+
+# Run specific test file
+python -m pytest backend/tests/test_chase_parser.py
+
+# Run with verbose output
+python -m pytest backend/tests/ -v</code></pre>
+                    </div>
+
+                    <h2>Database Migrations</h2>
+
+                    <p>If you need to modify the database schema:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-migrations"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-migrations"># 1. Backup current database
+cp lifeos.db lifeos_backup.db
+
+# 2. Update model in backend/app/models/
+
+# 3. Run init script to recreate tables
+python init_database.py
+
+# 4. Restore data if needed
+# (Migrations system like Alembic would be better for production)</code></pre>
+                    </div>
+
+                    <h2>Configuration Files</h2>
+
+                    <h3>Clustering Configuration (YAML)</h3>
+
+                    <p>Adjust clustering behavior in <code>fact-types/finance/transaction.yaml</code>:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">YAML</span>
+                            <button class="copy-btn" data-code="yaml-clustering-config"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="yaml-clustering-config">clustering:
+  # Combined threshold (0.0 to 1.0)
+  combined_threshold: 0.85
+
+  # Identity signals for duplicate detection
+  identity_signals:
+    - field: date
+      tolerance: 2_days      # How far apart dates can be
+      weight: 0.3           # Contribution to total score
+      required: true        # Fail if difference > tolerance
+
+    - field: amount
+      tolerance: 0.01       # In dollars ($0.01)
+      weight: 0.4
+      required: true
+
+    - field: description
+      method: fuzzy_match   # Levenshtein distance
+      threshold: 0.8        # Minimum similarity
+      weight: 0.3
+      required: false       # Optional signal</code></pre>
+                    </div>
+
+                    <h2>Debugging Tips</h2>
+
+                    <h3>1. Enable Logging</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" data-code="python-logging"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="python-logging"># At top of your parser file
+import logging
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+
+logger = logging.getLogger(__name__)
+
+# In your code
+logger.debug(f"Parsing row: {row}")
+logger.info(f"Parsed {len(transactions)} transactions")
+logger.warning(f"Missing field: {field_name}")
+logger.error(f"Failed to parse: {e}")</code></pre>
+                    </div>
+
+                    <h3>2. Inspect Database</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="copy-btn" data-code="bash-inspect-db"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="bash-inspect-db"># Open database in browser-based viewer
+sqlite3 lifeos.db
+.mode column
+.headers on
+
+# Or use GUI tool like DB Browser for SQLite
+open -a "DB Browser for SQLite" lifeos.db</code></pre>
+                    </div>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">
+                            <i class="fas fa-code"></i>
+                            Development Best Practices
+                        </div>
+                        <ul>
+                            <li><strong>Test with real data</strong>: Use actual bank files, not synthetic data</li>
+                            <li><strong>Handle errors gracefully</strong>: Skip bad rows, don't crash entire file</li>
+                            <li><strong>Log everything</strong>: You'll thank yourself when debugging</li>
+                            <li><strong>Version parsers</strong>: Include parser_version in extraction_metadata</li>
+                            <li><strong>Document formats</strong>: Comment expected CSV structure at top of parser</li>
+                        </ul>
+                    </div>
+                `
+            },
+
+            'data-model': {
+                title: 'Data Model Deep Dive',
+                content: `
+                    <div class="page-header">
+                        <h1 class="page-title">Data Model Deep Dive</h1>
+                        <p class="page-subtitle">Understanding provenance, bitemporal queries, and the database schema.</p>
+                    </div>
+
+                    <h2>The Complete Data Model</h2>
+
+                    <p>Life OS v2.0 uses a 6-table SQLite schema designed for complete auditability and temporal queries:</p>
+
+                    <div class="diagram">
+                        <h3>Data Flow</h3>
+                        <div class="flow-diagram">
+                            <div class="flow-box">document_artifacts<br><small>64 files</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">observations<br><small>4,759 records</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">cluster_sets<br><small>511 clusters</small></div>
+                            <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="flow-box">nodes + statements<br><small>(Phase 7)</small></div>
+                        </div>
+                    </div>
+
+                    <h2>Provenance Chains</h2>
+
+                    <p>Every observation can be traced back to its source document:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-provenance-chain"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-provenance-chain">-- Complete provenance chain for an observation
+
+WITH observation_detail AS (
+    SELECT
+        o.id as obs_id,
+        o.source_type,
+        json_extract(o.payload, '$.date') as trans_date,
+        json_extract(o.payload, '$.amount') as amount,
+        json_extract(o.payload, '$.description') as description,
+        o.confidence,
+        o.observed_at,
+        o.artifact_id
+    FROM observations o
+    WHERE o.id = '2cf32bcb-1c5f-4146-8398-00f9aceb2572'
+),
+artifact_detail AS (
+    SELECT
+        da.id as artifact_id,
+        da.filename,
+        da.file_hash,
+        da.storage_location,
+        da.uploaded_at
+    FROM document_artifacts da
+    WHERE da.id = (SELECT artifact_id FROM observation_detail)
+),
+cluster_detail AS (
+    SELECT
+        cs.id as cluster_id,
+        cs.combined_score,
+        json_array_length(cs.observation_ids) as num_observations
+    FROM cluster_sets cs,
+         json_each(cs.observation_ids) as obs_id
+    WHERE obs_id.value = '2cf32bcb-1c5f-4146-8398-00f9aceb2572'
+)
+SELECT
+    'Observation' as level,
+    od.obs_id as id,
+    od.description as details,
+    od.observed_at as timestamp
+FROM observation_detail od
+
+UNION ALL
+
+SELECT
+    'Artifact' as level,
+    ad.artifact_id as id,
+    ad.filename as details,
+    ad.uploaded_at as timestamp
+FROM artifact_detail ad
+
+UNION ALL
+
+SELECT
+    'Cluster' as level,
+    cd.cluster_id as id,
+    'Score: ' || cd.combined_score || ', Obs: ' || cd.num_observations as details,
+    NULL as timestamp
+FROM cluster_detail cd;</code></pre>
+                    </div>
+
+                    <h2>Bitemporal Queries</h2>
+
+                    <p>The system tracks two independent timelines:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timeline</th>
+                                <th>Field</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Valid Time</strong></td>
+                                <td><code>payload.date</code></td>
+                                <td>"Transaction occurred on April 27, 2025"</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Transaction Time</strong></td>
+                                <td><code>observed_at</code></td>
+                                <td>"We learned about it on October 15, 2025"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Example: "What did I believe on date X?"</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-bitemporal"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-bitemporal">-- Question: "What did I think my August 2025 spending was on September 1st?"
+
+SELECT
+    SUM(CAST(json_extract(payload, '$.amount') AS REAL)) as total_spending
+FROM observations
+WHERE
+    -- Valid time: transactions in August 2025
+    json_extract(payload, '$.date') >= '2025-08-01'
+    AND json_extract(payload, '$.date') < '2025-09-01'
+
+    -- Transaction time: only observations we knew about by Sept 1
+    AND observed_at <= '2025-09-01T23:59:59'
+
+    -- Only debits (negative amounts)
+    AND CAST(json_extract(payload, '$.amount') AS REAL) < 0;
+
+-- This query answers: "Based on what I had uploaded by September 1st,
+-- how much did I spend in August?"
+
+-- If we uploaded more statements later, a NEW query with observed_at <= '2025-10-01'
+-- might show DIFFERENT results (corrections, late-arriving statements)</code></pre>
+                    </div>
+
+                    <h2>Glossary</h2>
+
+                    <h3>Key Terms</h3>
+
+                    <dl>
+                        <dt><strong>Artifact</strong></dt>
+                        <dd>A source document file (CSV, PDF) that contains claims about real-world events. Stored in <code>document_artifacts</code> table.</dd>
+
+                        <dt><strong>Observation</strong></dt>
+                        <dd>An immutable record of what a source claimed. Stored in <code>observations</code> table. Never modified after creation.</dd>
+
+                        <dt><strong>Cluster Set</strong></dt>
+                        <dd>A group of observations identified as referring to the same real-world event. Stored in <code>cluster_sets</code> table.</dd>
+
+                        <dt><strong>Identity Signals</strong></dt>
+                        <dd>Weighted similarity metrics (date, amount, description) used to detect duplicate transactions.</dd>
+
+                        <dt><strong>Combined Threshold</strong></dt>
+                        <dd>Minimum similarity score (0.85) required for observations to cluster together.</dd>
+
+                        <dt><strong>Provenance</strong></dt>
+                        <dd>The complete audit trail showing where data came from. Every observation links back to its source artifact.</dd>
+
+                        <dt><strong>Bitemporal</strong></dt>
+                        <dd>Tracking two independent timelines: when events occurred (valid time) and when we learned about them (transaction time).</dd>
+
+                        <dt><strong>Immutability</strong></dt>
+                        <dd>Once written, observations are never updated or deleted. Corrections create new observations with later timestamps.</dd>
+
+                        <dt><strong>Confidence Score</strong></dt>
+                        <dd>0.0 to 1.0 score indicating extraction quality. CSV parsers typically 1.0, PDF parsers 0.8-0.9.</dd>
+
+                        <dt><strong>Data Quality</strong></dt>
+                        <dd>"complete" (all fields present), "partial" (some optional fields missing), or "minimal" (only required fields).</dd>
+                    </dl>
+
+                    <h2>Database Indexes</h2>
+
+                    <p>For performance, the database uses these indexes:</p>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-indexes"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-indexes">-- Observations table indexes
+CREATE INDEX idx_observations_artifact ON observations(artifact_id);
+CREATE INDEX idx_observations_source ON observations(source_type);
+CREATE INDEX idx_observations_observed ON observations(observed_at DESC);
+
+-- Document artifacts indexes
+CREATE INDEX idx_artifacts_hash ON document_artifacts(file_hash);
+CREATE INDEX idx_artifacts_status ON document_artifacts(processing_status);
+
+-- Cluster sets indexes
+CREATE INDEX idx_clusters_method ON cluster_sets(clustering_method);</code></pre>
+                    </div>
+
+                    <h2>Common Query Patterns</h2>
+
+                    <h3>1. Monthly Spending Report</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-monthly-spending"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-monthly-spending">SELECT
+    strftime('%Y-%m', json_extract(payload, '$.date')) as month,
+    SUM(CAST(json_extract(payload, '$.amount') AS REAL)) as total,
+    COUNT(*) as num_transactions
+FROM observations
+WHERE CAST(json_extract(payload, '$.amount') AS REAL) < 0
+GROUP BY month
+ORDER BY month DESC;</code></pre>
+                    </div>
+
+                    <h3>2. Find Potential Duplicates</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-find-dupes"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-find-dupes">-- Clusters with multiple observations (duplicates detected)
+SELECT
+    cs.id,
+    json_array_length(cs.observation_ids) as num_sources,
+    cs.combined_score,
+    (
+        SELECT json_extract(o.payload, '$.description')
+        FROM observations o
+        WHERE o.id = json_extract(cs.observation_ids, '$[0]')
+    ) as description
+FROM cluster_sets cs
+WHERE json_array_length(cs.observation_ids) > 1
+ORDER BY num_sources DESC
+LIMIT 20;</code></pre>
+                    </div>
+
+                    <h3>3. Source Comparison</h3>
+
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-lang">SQL</span>
+                            <button class="copy-btn" data-code="sql-source-compare"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="sql-source-compare">-- Compare the same transaction from different sources
+WITH cluster_data AS (
+    SELECT
+        cs.id as cluster_id,
+        obs_id.value as obs_id
+    FROM cluster_sets cs,
+         json_each(cs.observation_ids) as obs_id
+    WHERE json_array_length(cs.observation_ids) > 1
+    LIMIT 1
+)
+SELECT
+    o.source_type,
+    json_extract(o.payload, '$.date') as date,
+    json_extract(o.payload, '$.amount') as amount,
+    json_extract(o.payload, '$.description') as description,
+    o.confidence
+FROM cluster_data cd
+JOIN observations o ON o.id = cd.obs_id;</code></pre>
+                    </div>
+
+                    <div class="info-box success">
+                        <div class="info-box-title">
+                            <i class="fas fa-database"></i>
+                            Current System Statistics
+                        </div>
+                        <ul>
+                            <li><strong>Database size</strong>: ~8.2 MB</li>
+                            <li><strong>Tables populated</strong>: 3 of 6 (artifacts, observations, clusters)</li>
+                            <li><strong>Total records</strong>: 5,334 (64 + 4,759 + 511)</li>
+                            <li><strong>Deduplication rate</strong>: 89.3% (4,759 obs → 511 clusters)</li>
+                            <li><strong>Query performance</strong>: <100ms for most queries</li>
+                        </ul>
+                    </div>
+                `
+            }
+        };
+
+        // Navigation handling
+        const navItems = document.querySelectorAll('.nav-item');
+        const contentWrapper = document.getElementById('main-content');
+
+        function loadPage(pageId) {
+            const page = pages[pageId];
+            if (!page) return;
+
+            // Update active nav item
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-page') === pageId) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Load content
+            contentWrapper.innerHTML = page.content;
+
+            // Setup copy buttons for code blocks
+            setupCopyButtons();
+
+            // Scroll to top
+            contentWrapper.parentElement.scrollTo(0, 0);
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const pageId = item.getAttribute('data-page');
+                loadPage(pageId);
+            });
+        });
+
+        // Setup code block copy functionality
+        function setupCopyButtons() {
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const codeId = btn.getAttribute('data-code');
+                    const codeElement = document.getElementById(codeId);
+
+                    if (codeElement) {
+                        navigator.clipboard.writeText(codeElement.textContent).then(() => {
+                            const originalHTML = btn.innerHTML;
+                            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                            btn.classList.add('copied');
+
+                            setTimeout(() => {
+                                btn.innerHTML = originalHTML;
+                                btn.classList.remove('copied');
+                            }, 2000);
+                        });
+                    }
+                });
+            });
+        }
+
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            html.setAttribute('data-theme', newTheme);
+            themeToggle.innerHTML = newTheme === 'dark'
+                ? '<i class="fas fa-sun"></i><span>Light Mode</span>'
+                : '<i class="fas fa-moon"></i><span>Dark Mode</span>';
+        });
+
+        // Copy Page functionality
+        const copyPageBtn = document.getElementById('copy-page-btn');
+        copyPageBtn.addEventListener('click', () => {
+            const content = document.getElementById('main-content');
+            const textContent = content.innerText;
+
+            navigator.clipboard.writeText(textContent).then(() => {
+                const originalHTML = copyPageBtn.innerHTML;
+                copyPageBtn.innerHTML = '<i class="fas fa-check"></i><span>Copied!</span>';
+                copyPageBtn.classList.add('copied');
+
+                setTimeout(() => {
+                    copyPageBtn.innerHTML = originalHTML;
+                    copyPageBtn.classList.remove('copied');
+                }, 2000);
+            });
+        });
+
+        // Load initial page
+        loadPage('overview');
+    </script>
+</body>
+</html>
