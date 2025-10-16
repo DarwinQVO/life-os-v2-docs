@@ -1,0 +1,478 @@
+fact_type_id: finance_transaction
+metadata:
+  name: Financial Transaction
+  version: 1.0.0
+  pattern: atomic
+  domain: finance
+  description: Bank transactions, credit card charges, and other financial movements
+ontology:
+  node_kind: event
+  subtype: transaction
+schema:
+  attribute_fields:
+    date:
+      type: date
+      required: true
+      description: Transaction date
+    posted_date:
+      type: date
+      required: false
+      description: Date transaction was posted (vs authorized)
+    amount:
+      type: decimal
+      required: true
+      unit: USD
+      precision: 2
+      description: Transaction amount (negative for debits)
+    description:
+      type: string
+      required: true
+      max_length: 500
+      description: Raw transaction description from bank
+    cleaned_description:
+      type: string
+      required: false
+      max_length: 200
+      description: Normalized merchant name
+    category:
+      type: string
+      required: false
+      vocabulary: finance_categories
+      description: Transaction category
+    subcategory:
+      type: string
+      required: false
+      vocabulary: finance_subcategories
+      description: Transaction subcategory
+    account:
+      type: string
+      required: true
+      description: Account identifier
+    account_type:
+      type: string
+      vocabulary:
+      - checking
+      - savings
+      - credit
+      - investment
+      description: Type of account
+    balance_after:
+      type: decimal
+      required: false
+      unit: USD
+      precision: 2
+      description: Account balance after transaction
+    check_number:
+      type: string
+      required: false
+      description: Check number if applicable
+    reference_number:
+      type: string
+      required: false
+      description: Bank reference number
+    transaction_type:
+      type: string
+      vocabulary:
+      - debit
+      - credit
+      - fee
+      - interest
+      - transfer
+      - atm
+      - check
+      - deposit
+      description: Type of transaction
+    pending:
+      type: boolean
+      default: false
+      description: Whether transaction is pending
+    tags:
+      type: array
+      item_type: string
+      description: User-defined tags
+    notes:
+      type: string
+      required: false
+      max_length: 1000
+      description: User notes
+    tax_deductible:
+      type: boolean
+      default: false
+      description: Whether transaction is tax deductible
+  relationship_fields:
+    paid_to:
+      target_type: entity
+      subtype: merchant
+      required: false
+      description: Merchant or payee
+    paid_by:
+      target_type: entity
+      subtype: person
+      required: false
+      description: Who made the payment
+    from_account:
+      target_type: entity
+      subtype: account
+      required: true
+      description: Source account
+    to_account:
+      target_type: entity
+      subtype: account
+      required: false
+      description: Destination account (for transfers)
+    paid_for:
+      target_type: event
+      subtype:
+      - medical_visit
+      - legal_consultation
+      - purchase
+      - subscription_period
+      required: false
+      description: What the payment was for
+    reimbursed_by:
+      target_type: event
+      subtype: transaction
+      required: false
+      description: Reimbursement transaction
+    split_from:
+      target_type: event
+      subtype: transaction
+      required: false
+      description: Original transaction if this is a split
+extraction:
+  triggers:
+  - document_type: bank_statement_pdf
+    parser: bank_pdf_parser
+    confidence_threshold: 0.8
+  - document_type: bank_csv
+    parser: bank_csv_parser
+    confidence_threshold: 0.95
+  - document_type: credit_card_pdf
+    parser: credit_card_parser
+    confidence_threshold: 0.8
+  - document_type: plaid_api
+    parser: plaid_parser
+    confidence_threshold: 0.99
+  - document_type: manual_entry
+    parser: manual_parser
+    confidence_threshold: 0.9
+  field_mappings:
+    bank_of_america:
+      Date: date
+      Description: description
+      Amount: amount
+      Balance: balance_after
+    chase:
+      Posting Date: posted_date
+      Description: description
+      Amount: amount
+      Balance: balance_after
+      Type: transaction_type
+    wells_fargo:
+      Date: date
+      Description: description
+      Withdrawals: amount_negative
+      Deposits: amount_positive
+      Balance: balance_after
+clustering:
+  identity_signals:
+  - field: date
+    tolerance: 2_days
+    weight: 0.3
+    required: true
+    comparison: date_proximity
+  - field: amount
+    tolerance: 0.01
+    weight: 0.4
+    required: true
+    comparison: amount_similarity
+  - field: description
+    method: fuzzy_match
+    threshold: 0.7
+    weight: 0.3
+    required: false
+    comparison: levenshtein
+  combined_threshold: 0.8
+  blocking_keys:
+  - month_year
+  - amount_bucket
+  constraints:
+  - rule: no_two_identical_transactions_same_second
+    description: Can't have two identical transactions at exact same time
+    action: split_cluster
+  - rule: max_distance_three_days
+    description: Transactions more than 3 days apart can't be same
+    action: prevent_cluster
+reconciliation:
+  field_strategies:
+    amount:
+      priority:
+      - plaid_api
+      - bank_statement
+      - bank_csv
+      - credit_card_pdf
+      - manual_entry
+      on_conflict: use_priority
+    date:
+      priority:
+      - posted_date
+      - transaction_date
+      - manual_entry
+      on_conflict: use_earliest
+    category:
+      priority:
+      - manual_override
+      - plaid_api
+      - ai_categorization
+      - rule_based
+      on_conflict: use_priority
+      allow_null: true
+    merchant:
+      priority:
+      - manual_override
+      - cleaned_description
+      - plaid_merchant
+      - raw_description
+      transform: normalize_merchant_name
+      on_conflict: use_most_specific
+    balance_after:
+      priority:
+      - bank_statement
+      - bank_csv
+      - plaid_api
+      on_conflict: use_priority
+      validate: check_running_balance
+    tax_deductible:
+      priority:
+      - manual_override
+      - rule_based
+      - ai_suggestion
+      on_conflict: use_priority
+      default: false
+  default_strategy: most_recent_source
+  tie_breaker:
+  - source_priority
+  - observed_at
+  - observation_id
+  consensus_weights:
+    plaid_api: 1.0
+    bank_statement: 0.95
+    bank_csv: 0.9
+    credit_card_pdf: 0.85
+    manual_entry: 0.8
+    ai_extraction: 0.7
+validation:
+  field_constraints:
+    amount:
+      min: -1000000
+      max: 1000000
+      not_zero: true
+    date:
+      min: '2020-01-01'
+      max: '2030-12-31'
+      not_future: true
+    balance_after:
+      min: -50000
+      max: 10000000
+    description:
+      min_length: 1
+      max_length: 500
+      not_empty: true
+  cross_field_rules:
+  - name: debit_categories
+    if:
+      amount:
+        lt: 0
+    then:
+      transaction_type:
+        in:
+        - debit
+        - withdrawal
+        - fee
+        - transfer_out
+  - name: credit_categories
+    if:
+      amount:
+        gt: 0
+    then:
+      transaction_type:
+        in:
+        - credit
+        - deposit
+        - interest
+        - transfer_in
+  - name: check_requires_number
+    if:
+      transaction_type:
+        eq: check
+    then:
+      check_number:
+        not_null: true
+  - name: transfer_requires_both_accounts
+    if:
+      transaction_type:
+        in:
+        - transfer_in
+        - transfer_out
+    then:
+      to_account:
+        not_null: true
+      from_account:
+        not_null: true
+  plausibility_checks:
+  - name: reasonable_daily_spending
+    check: daily_total < 10000
+    severity: warning
+  - name: duplicate_check_numbers
+    check: unique_check_numbers_per_account
+    severity: error
+  - name: balance_continuity
+    check: balance_after_matches_calculated
+    severity: warning
+hypothesis:
+  allow_forward_reference: true
+  forward_references:
+  - predicate: paid_to
+    create_stub: true
+    stub_type: merchant
+    min_confidence: 0.75
+    ttl: 90_days
+  - predicate: paid_for
+    create_stub: false
+    min_confidence: 0.8
+  merchant_inference:
+    enabled: true
+    methods:
+    - regex_patterns
+    - merchant_database
+    - ai_classification
+    min_confidence: 0.7
+  category_inference:
+    enabled: true
+    methods:
+    - merchant_mcc
+    - keyword_rules
+    - ml_model
+    min_confidence: 0.6
+enrichment:
+  merchant_enrichment:
+  - source: plaid_merchant_api
+    fields:
+    - logo
+    - website
+    - mcc_code
+  - source: google_places_api
+    fields:
+    - address
+    - phone
+    - hours
+  categorization:
+  - method: merchant_mcc_code
+    priority: 1
+  - method: keyword_matching
+    priority: 2
+    rules_file: category_keywords.yaml
+  - method: ml_categorization
+    priority: 3
+    model: fasttext_category_model
+  tax_detection:
+    rules:
+    - categories:
+      - medical
+      - charity
+      - business
+      set_deductible: true
+    - merchants:
+      - H&R Block
+      - TurboTax
+      set_deductible: true
+lifecycle:
+  on_create:
+  - action: extract_merchant
+    async: true
+  - action: predict_category
+    async: true
+  - action: check_duplicate_alert
+    condition: similar_transaction_exists
+  - action: update_running_balance
+    async: false
+  - action: detect_subscription
+    condition: recurring_pattern
+  on_update:
+  - action: invalidate_cache
+    caches:
+    - monthly_spending
+    - category_totals
+    - merchant_summary
+  - action: recalculate_balance
+    condition: amount_changed
+  on_reconcile:
+  - action: merge_notification
+    condition: multiple_sources
+  - action: conflict_alert
+    condition: reconciliation_conflict
+caching:
+  views:
+    monthly_spending:
+      ttl: 3600
+      invalidate_on:
+      - new_transaction
+      - category_change
+    daily_balance:
+      ttl: 300
+      invalidate_on:
+      - new_transaction
+      - amount_change
+    merchant_totals:
+      ttl: 7200
+      invalidate_on:
+      - new_transaction
+      - merchant_change
+reporting:
+  standard_reports:
+  - name: monthly_summary
+    group_by:
+    - month
+    - category
+    aggregate: sum
+  - name: merchant_frequency
+    group_by:
+    - merchant
+    aggregate: count
+  - name: daily_balance
+    group_by:
+    - date
+    - account
+    calculate: running_balance
+  export_formats:
+  - csv
+  - quicken_qif
+  - quickbooks_iif
+  - json
+audit:
+  track_changes: true
+  log_reconciliation: true
+  pii_fields:
+  - account_number
+  - check_number
+  retention:
+    observations: forever
+    reconciliation_logs: 7_years
+    audit_logs: 7_years
+performance:
+  indexes:
+  - - date
+    - account
+  - - merchant_id
+    - date
+  - - category
+    - date
+  - - amount
+    - date
+  materialized_views:
+  - monthly_spending_by_category
+  - daily_running_balance
+  - merchant_monthly_totals
+  partitioning:
+    by: month
+    retention: 10_years
